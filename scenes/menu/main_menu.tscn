@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://df0mqs4nxqvf0"]
+[gd_scene load_steps=17 format=3 uid="uid://df0mqs4nxqvf0"]
 
 [ext_resource type="Script" uid="uid://cotpuci184tdr" path="res://scenes/menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Shader" uid="uid://by85c7mw6b6jv" path="res://asset/ui/main_menu/background.gdshader" id="2_1k4da"]
@@ -10,13 +10,24 @@
 [ext_resource type="Shader" uid="uid://c2trk31rj6feq" path="res://ui/main_menu_wrist.gdshader" id="7_wrist"]
 [ext_resource type="Shader" uid="uid://vpxmbacpxwhs" path="res://ui/main_menu_vignette.gdshader" id="8_vignette"]
 [ext_resource type="FontFile" uid="uid://ocpjbdoqtvjo" path="res://asset/fonts/CarvedWood.fnt" id="9_prong"]
+[ext_resource type="Texture2D" uid="uid://bh6my4t76rf3n" path="res://asset/ui/main_menu/logo.png" id="11_bbqo6"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bbqo6"]
 shader = ExtResource("2_1k4da")
-shader_parameter/hue_speed = 0.652
-shader_parameter/brightness_speed = 1.0
-shader_parameter/brightness_min = 0.8
-shader_parameter/brightness_max = 1.15
+shader_parameter/lock_to_red_hue = true
+shader_parameter/hue_center = 0.0
+shader_parameter/hue_range = 0.019
+shader_parameter/hue_speed = 0.0
+shader_parameter/sat_speed = 5.0
+shader_parameter/sat_min = 0.763
+shader_parameter/sat_max = 1.828
+shader_parameter/brightness_speed = 3.309
+shader_parameter/brightness_min = 0.65
+shader_parameter/brightness_max = 1.05
+shader_parameter/flicker_speed = 14.0
+shader_parameter/flicker_chance = 0.06
+shader_parameter/flicker_dark = 0.455
+shader_parameter/flicker_bright = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("8_vignette")
@@ -306,6 +317,11 @@ mouse_filter = 2
 texture = ExtResource("6_splinter")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Logo" type="Sprite2D" parent="Stage"]
+position = Vector2(1528, 522)
+scale = Vector2(0.12658, 0.12658)
+texture = ExtResource("11_bbqo6")
 
 [node name="Flash" type="ColorRect" parent="."]
 layout_mode = 1

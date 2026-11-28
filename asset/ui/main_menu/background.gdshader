@@ -1,10 +1,27 @@
 shader_type canvas_item;
 
-// 這些 uniform 變數會變成右側 Inspector 的滑桿，可以直接微調
-uniform float hue_speed : hint_range(-1.0, 1.0) = 0.05;
+// --- Hue（色相：限制在紅色附近）---
+// 勾選時強制將顏色鎖在紅色系附近；取消勾選則只對原圖顏色做小幅度偏移
+uniform bool lock_to_red_hue = true;
+uniform float hue_center : hint_range(0.0, 1.0) = 0.0; // 0.0 為正紅
+uniform float hue_range : hint_range(0.0, 0.2) = 0.04; // 0.04 約在偏紫紅到偏橘紅之間
+uniform float hue_speed : hint_range(0.0, 5.0) = 0.6;
+
+// --- Saturation（飽和度隨機變化）---
+uniform float sat_speed : hint_range(0.0, 5.0) = 0.8;
+uniform float sat_min : hint_range(0.0, 2.0) = 0.65;
+uniform float sat_max : hint_range(0.0, 2.0) = 1.3;
+
+// --- Brightness（基礎隨機明暗）---
 uniform float brightness_speed : hint_range(0.0, 5.0) = 1.0;
-uniform float brightness_min : hint_range(0.0, 2.0) = 0.8;
-uniform float brightness_max : hint_range(0.0, 2.0) = 1.15;
+uniform float brightness_min : hint_range(0.0, 2.0) = 0.65;
+uniform float brightness_max : hint_range(0.0, 2.0) = 1.05;
+
+// --- 燈光閃爍（偶發大幅度跳動）---
+uniform float flicker_speed : hint_range(1.0, 30.0) = 14.0;  // 閃爍跳動的速度（越高閃得越短促）
+uniform float flicker_chance : hint_range(0.0, 1.0) = 0.06;  // 觸發機率（0.03~0.1 較像偶發）
+uniform float flicker_dark : hint_range(0.0, 1.0) = 0.25;    // 突然變暗時的倍率
+uniform float flicker_bright : hint_range(1.0, 3.0) = 1.6;   // 突然閃亮時的倍率
 
 vec3 rgb2hsv(vec3 c) {
     vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
@@ -21,17 +38,46 @@ vec3 hsv2rgb(vec3 c) {
     return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
 }
 
+// 一維偽隨機函式（回傳 0.0 ~ 1.0）
+float hash(float n) {
+    return fract(sin(mod(n, 10000.0) * 127.1) * 43758.5453123);
+}
+
+// 平滑隨機雜訊：讓數值隨機漂移，但不會像電視雜訊一樣每幀亂跳
+float smooth_noise(float t) {
+    float i = floor(t);
+    float f = fract(t);
+    float u = f * f * (3.0 - 2.0 * f);
+    return mix(hash(i), hash(i + 1.0), u);
+}
+
 void fragment() {
-    // COLOR 在 Godot 4 已經包含原圖像素與節點的 Modulate 顏色
     vec4 tex_color = COLOR;
     vec3 hsv = rgb2hsv(tex_color.rgb);
 
-    // 1. 持續循環偏移 Hue（色相）
-    hsv.x = fract(hsv.x + TIME * hue_speed);
+    // 1. Hue：在 -hue_range 到 +hue_range 之間平滑隨機擺動
+    float hue_offset = (smooth_noise(TIME * hue_speed) * 2.0 - 1.0) * hue_range;
+    if (lock_to_red_hue) {
+        hsv.x = fract(hue_center + hue_offset);
+    } else {
+        hsv.x = fract(hsv.x + hue_offset);
+    }
 
-    // 2. 用正弦波平滑循環改變 Brightness（明度）
-    float wave = (sin(TIME * brightness_speed) + 1.0) * 0.5;
-    float brightness = mix(brightness_min, brightness_max, wave);
+    // 2. Saturation：平滑隨機變化（加常數 17.3 錯開時間軸，避免跟 Hue 同步）
+    float sat_wave = smooth_noise(TIME * sat_speed + 17.3);
+    hsv.y = clamp(hsv.y * mix(sat_min, sat_max, sat_wave), 0.0, 1.0);
+
+    // 3. Brightness：基礎隨機浮動 + 偶發大幅度燈光閃爍
+    float bri_wave = smooth_noise(TIME * brightness_speed + 53.7);
+    float brightness = mix(brightness_min, brightness_max, bri_wave);
+
+    float flicker_tick = floor(TIME * flicker_speed);
+    if (hash(flicker_tick * 19.19) < flicker_chance) {
+        // 抽中閃爍時，隨機決定是瞬間暗掉還是瞬間閃亮
+        float is_bright = step(0.5, hash(flicker_tick * 73.1 + 3.7));
+        brightness = mix(flicker_dark, flicker_bright, is_bright);
+    }
+
     hsv.z = clamp(hsv.z * brightness, 0.0, 1.0);
 
     COLOR = vec4(hsv2rgb(hsv), tex_color.a);
