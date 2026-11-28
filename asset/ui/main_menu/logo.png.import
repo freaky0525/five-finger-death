@@ -2,21 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgk0gppdbxfpw"
-path="res://.godot/imported/title_five_finger_death.png-7296fb9dbfe3d5c26bfe8715e385651e.ctex"
+uid="uid://bh6my4t76rf3n"
+path.bptc="res://.godot/imported/logo.png-c1440d93ecd0c75104e507fd8bddf351.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://asset/ui/title_five_finger_death.png"
-dest_files=["res://.godot/imported/title_five_finger_death.png-7296fb9dbfe3d5c26bfe8715e385651e.ctex"]
+source_file="res://asset/ui/main_menu/logo.png"
+dest_files=["res://.godot/imported/logo.png-c1440d93ecd0c75104e507fd8bddf351.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=0
