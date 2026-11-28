@@ -55,6 +55,7 @@ var _label_scale: Array[Vector2] = []
 @onready var knife: Sprite2D = $Stage/Hand/Knife
 @onready var splinter: TextureRect = $Stage/Hand/Splinter
 @onready var flash: ColorRect = $Flash
+var _bgm_was_playing := false
 var stab_player: AudioStreamPlayer
 var dull_player: AudioStreamPlayer
 
@@ -95,7 +96,6 @@ func _ready() -> void:
 	_sync_knife(_tip_of(0) - _blade_dir(deg) * _lift, deg, _knife_scale(0))
 	_build_dev_levels()
 
-
 func _process(delta: float) -> void:
 	_time += delta
 	if not _loading:
@@ -109,7 +109,6 @@ func _process(delta: float) -> void:
 	else:
 		_shake_vec = Vector2.ZERO
 	_layout()
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _loading or event.is_echo():

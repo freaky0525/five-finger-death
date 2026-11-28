@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://df0mqs4nxqvf0"]
+[gd_scene load_steps=19 format=3 uid="uid://df0mqs4nxqvf0"]
 
 [ext_resource type="Script" uid="uid://cotpuci184tdr" path="res://scenes/menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Shader" uid="uid://by85c7mw6b6jv" path="res://asset/ui/main_menu/background.gdshader" id="2_1k4da"]
@@ -11,12 +11,14 @@
 [ext_resource type="Shader" uid="uid://vpxmbacpxwhs" path="res://ui/main_menu_vignette.gdshader" id="8_vignette"]
 [ext_resource type="FontFile" uid="uid://ocpjbdoqtvjo" path="res://asset/fonts/CarvedWood.fnt" id="9_prong"]
 [ext_resource type="Texture2D" uid="uid://bh6my4t76rf3n" path="res://asset/ui/main_menu/logo.png" id="11_bbqo6"]
+[ext_resource type="AudioStream" uid="uid://cguxfvb3bk64w" path="res://asset/audio/main_menu.ogg" id="12_d4hu8"]
+[ext_resource type="Script" uid="uid://c3xojtvfnqvtl" path="res://scenes/menu/menu_bg.gd" id="13_p1nwe"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bbqo6"]
 shader = ExtResource("2_1k4da")
 shader_parameter/lock_to_red_hue = true
 shader_parameter/hue_center = 0.0
-shader_parameter/hue_range = 0.019
+shader_parameter/hue_range = 0.05
 shader_parameter/hue_speed = 0.0
 shader_parameter/sat_speed = 5.0
 shader_parameter/sat_min = 0.763
@@ -56,10 +58,10 @@ script = ExtResource("1_menu")
 
 [node name="Stage" type="Control" parent="."]
 anchors_preset = 0
-offset_left = -6.0
-offset_top = -4.0
-offset_right = 1914.0
-offset_bottom = 1076.0
+offset_left = 229.0
+offset_top = 33.0
+offset_right = 2149.0
+offset_bottom = 1113.0
 mouse_filter = 2
 
 [node name="Background" type="TextureRect" parent="Stage"]
@@ -333,3 +335,8 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 0.96, 0.9, 0)
 metadata/_edit_lock_ = true
+
+[node name="MenuBG" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_d4hu8")
+autoplay = true
+script = ExtResource("13_p1nwe")
