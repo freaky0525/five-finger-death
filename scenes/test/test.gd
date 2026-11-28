@@ -15,9 +15,14 @@ const INTRO_LINE3 := 8.4
 const INTRO_END := 10.9
 const KISS_SCALE := Vector2(0.46, 0.46)
 const RING_WORN := 0.036
-const WORLD_W := 3840.0
+const WORLD_W := 15360.0
 const CAM_Y := 540.0
 const VIEW_HALF := 960.0
+const WOOD_SHOOTER := preload("res://Enemy/Wood/wood_shooter.tscn")
+const WOOD_MELEE := preload("res://Enemy/Wood/wood_melee.tscn")
+const WAVE_ZONE := preload("res://Enemy/Waves/wave_zone.tscn")
+const BATTLE_TRIGGER := preload("res://Enemy/Triggers/battle_trigger.tscn")
+const ENEMY_SPAWNER := preload("res://Enemy/Spawner/enemy_spawner.tscn")
 
 @onready var panorama: Sprite2D = $Panorama
 @onready var arch: Sprite2D = $Arch
@@ -79,6 +84,8 @@ var _story_line := ""
 var _title_t := -1.0
 var _play_t := 0.0
 var _pano_x := 1920.0
+var _panos: Array[Sprite2D] = []
+var _pano_bases: Array[float] = []
 var _clap_speed := 7.2
 var _arch_rot := 0.0
 var _kiss_rot := -16.0
@@ -100,6 +107,11 @@ var _veins: Array[Line2D] = []
 var _claps: Array[Dictionary] = []
 var _bits: Array[Dictionary] = []
 
+enum Fight { CLEAR, DASH, DASH_DONE, DEFEND, LIVE }
+var _fight := Fight.CLEAR
+var _lesson_nodes: Array[Node] = []
+var _wave_triggers: Array[Area2D] = []
+
 
 func _ready() -> void:
 	GameState.reset()
@@ -107,10 +119,13 @@ func _ready() -> void:
 	_pano_x = panorama.position.x
 	player.visible = false
 	player.menu_locked = true
+	player.minimum_health = 1
 	var player_cam := player.get_node("Camera2D") as Camera2D
 	player_cam.enabled = false
 	player_cam.set_process(false)
 	_build_bounds()
+	_extend_map()
+	_build_fights()
 	_arch_rot = arch.rotation
 	_kiss_rot = kiss.rotation_degrees
 	kiss.visible = false
@@ -525,17 +540,220 @@ func _play_control(delta: float) -> void:
 	var blend := 1.0 - exp(-7.0 * delta)
 	camera.position.x = lerpf(camera.position.x, target_x, blend)
 	camera.position.y = CAM_Y
-	panorama.position.x = _pano_x + (camera.position.x - VIEW_HALF) * -0.05
+	var shift := (camera.position.x - VIEW_HALF) * -0.05
+	for i in _panos.size():
+		_panos[i].position.x = _pano_bases[i] + shift
+	_tick_lessons()
 	var dummy_body := dummy.get_node_or_null("Body") as Node2D
 	var dummy_point := dummy_body.global_position if dummy_body != null else dummy.global_position
 	var near_dummy := player.global_position.distance_to(dummy_point) < 460.0
 	var dummy_up := not bool(dummy.get("down"))
-	if near_dummy and dummy_up:
+	if _fight == Fight.DASH:
+		_set_story("按 Shift 衝刺，躲開子彈", Color(1, 0.97, 0.9))
+	elif _fight == Fight.DEFEND:
+		_set_story("四面都在射擊！按住 Ctrl 防禦", Color(1, 0.97, 0.9))
+	elif near_dummy and dummy_up:
 		_set_story("按下左鍵攻擊木手，找回昔日的憤怒。", Color(1, 0.97, 0.9))
 	elif _play_t < 2.4:
 		_set_story("用 WASD 移動", Color(1, 0.97, 0.9))
 	else:
 		_set_story("", Color.WHITE)
+
+
+func _tick_lessons() -> void:
+	if not bool(dummy.get("down")):
+		return
+	if _fight == Fight.CLEAR and player.global_position.x > 4200.0:
+		_begin_dash_lesson()
+	elif _fight == Fight.DASH_DONE and player.global_position.x > 6400.0:
+		_begin_defend_lesson()
+
+
+func _begin_dash_lesson() -> void:
+	_fight = Fight.DASH
+	player.minimum_health = 1
+	_spawn_lesson_shooter(Vector2(5100, 600), 1.4)
+	if not player.dodge_successful.is_connected(_on_lesson_dodged):
+		player.dodge_successful.connect(_on_lesson_dodged, CONNECT_ONE_SHOT)
+
+
+func _on_lesson_dodged() -> void:
+	if _fight != Fight.DASH:
+		return
+	_clear_lesson()
+	_fight = Fight.DASH_DONE
+
+
+func _begin_defend_lesson() -> void:
+	_fight = Fight.DEFEND
+	_clear_lesson()
+	var shield := player.get_node_or_null("ShieldComponent")
+	if shield:
+		shield.shield_charges = 5
+	var center := player.global_position
+	for i in 6:
+		var angle := (TAU / 6.0) * i
+		_spawn_lesson_shooter(center + Vector2(cos(angle), sin(angle)) * 340.0, 1.8)
+	if not player.attack_blocked.is_connected(_on_lesson_blocked):
+		player.attack_blocked.connect(_on_lesson_blocked, CONNECT_ONE_SHOT)
+
+
+func _on_lesson_blocked() -> void:
+	if _fight != Fight.DEFEND:
+		return
+	_clear_lesson()
+	_fight = Fight.LIVE
+	_open_waves()
+
+
+func _spawn_lesson_shooter(at: Vector2, wait: float) -> void:
+	var shooter := WOOD_SHOOTER.instantiate()
+	shooter.position = at
+	shooter.is_stationary = true
+	shooter.health = 999
+	shooter.get_node("ShootTimer").wait_time = wait
+	add_child(shooter)
+	_lesson_nodes.append(shooter)
+
+
+func _clear_lesson() -> void:
+	for node in _lesson_nodes:
+		if is_instance_valid(node):
+			node.queue_free()
+	_lesson_nodes.clear()
+	for bullet in get_tree().get_nodes_in_group("enemy_bullet"):
+		if is_instance_valid(bullet):
+			bullet.queue_free()
+
+
+func _open_waves() -> void:
+	player.current_health = player.max_health
+	player.health_changed.emit(player.current_health, player.max_health)
+	var shield := player.get_node_or_null("ShieldComponent")
+	if shield:
+		shield.shield_charges = 5
+	for trig in _wave_triggers:
+		if player.global_position.x >= trig.position.x:
+			trig.set("has_triggered", true)
+			trig.player_entered_zone.emit()
+		trig.monitoring = true
+
+
+func _build_fights() -> void:
+	_wave_triggers.append(_make_trigger("WoodWave1Trigger", 8600.0))
+	_make_spawner("WoodM1", Vector2(9200, 580), WOOD_MELEE)
+	_make_spawner("WoodM2", Vector2(9550, 640), WOOD_MELEE)
+	_make_spawner("WoodM3", Vector2(9900, 600), WOOD_MELEE)
+	_make_zone("WoodWave1Zone", 8000.0, 10400.0, ["WoodWave1Trigger"], ["WoodM1", "WoodM2", "WoodM3"])
+	_wave_triggers.append(_make_trigger("WoodWave2Trigger", 11200.0))
+	_make_spawner("WoodM4", Vector2(11800, 560), WOOD_MELEE)
+	_make_spawner("WoodM5", Vector2(12200, 650), WOOD_MELEE)
+	_make_spawner("WoodM6", Vector2(12600, 590), WOOD_MELEE)
+	_make_spawner("WoodM7", Vector2(13000, 660), WOOD_MELEE)
+	_make_spawner("WoodS1", Vector2(13400, 580), WOOD_SHOOTER)
+	_make_spawner("WoodS2", Vector2(13800, 650), WOOD_SHOOTER)
+	_make_zone("WoodWave2Zone", 10800.0, 14200.0, ["WoodWave2Trigger"], ["WoodM4", "WoodM5", "WoodM6", "WoodM7", "WoodS1", "WoodS2"])
+
+
+func _make_trigger(node_name: String, x: float) -> Area2D:
+	var trig := BATTLE_TRIGGER.instantiate() as Area2D
+	trig.name = node_name
+	trig.position = Vector2(x, 620)
+	trig.monitoring = false
+	add_child(trig)
+	return trig
+
+
+func _make_spawner(node_name: String, at: Vector2, scene: PackedScene) -> void:
+	var spawner := ENEMY_SPAWNER.instantiate()
+	spawner.name = node_name
+	spawner.position = at
+	spawner.enemy_scene = scene
+	spawner.spawn_limit = 1
+	spawner.spawn_interval = 0.6
+	add_child(spawner)
+
+
+func _make_zone(node_name: String, left: float, right: float, triggers: Array, spawners: Array) -> void:
+	var zone := WAVE_ZONE.instantiate()
+	zone.name = node_name
+	zone.border_left_x = left
+	zone.border_right_x = right
+	var trigger_paths: Array[NodePath] = []
+	for trig_name in triggers:
+		trigger_paths.append(NodePath(str(trig_name)))
+	var spawner_paths: Array[NodePath] = []
+	for spawner_name in spawners:
+		spawner_paths.append(NodePath(str(spawner_name)))
+	zone.trigger_paths = trigger_paths
+	zone.spawner_paths = spawner_paths
+	add_child(zone)
+
+
+func _extend_map() -> void:
+	var old_w := 3840.0
+	var lawn := $Lawn as Sprite2D
+	var tile_w := 2172.0 * lawn.scale.x
+	var x := lawn.position.x + tile_w * 2.0
+	var flip := false
+	while x - tile_w * 0.5 < WORLD_W:
+		var extra := lawn.duplicate() as Sprite2D
+		extra.position = Vector2(x, lawn.position.y)
+		extra.scale = Vector2(lawn.scale.x * (-1.0 if flip else 1.0), lawn.scale.y)
+		add_child(extra)
+		flip = not flip
+		x += tile_w
+	var border := $Border as Sprite2D
+	var next_border := 2860.0 + 1900.0
+	while next_border < WORLD_W + 400.0:
+		var hedge := border.duplicate() as Sprite2D
+		hedge.position = Vector2(next_border, border.position.y)
+		add_child(hedge)
+		next_border += 1900.0
+	var tree := $TreeRight as Sprite2D
+	var face_left := false
+	for tx in [5200.0, 7600.0, 10000.0, 12400.0, 14240.0]:
+		var copy := tree.duplicate() as Sprite2D
+		copy.position = Vector2(tx, tree.position.y)
+		copy.scale = Vector2(-0.5 if face_left else 0.5, 0.5)
+		add_child(copy)
+		face_left = not face_left
+	var flowers := $FlowerFar as Sprite2D
+	var fx := 4600.0
+	var face := -1.0
+	while fx < WORLD_W - 200.0:
+		var clump := flowers.duplicate() as Sprite2D
+		clump.position = Vector2(fx, flowers.position.y)
+		clump.scale = Vector2(flowers.scale.x * face, flowers.scale.y)
+		add_child(clump)
+		face = -face
+		fx += 1700.0
+	var fence := $Fence as Node2D
+	fence.position.x += WORLD_W - old_w
+	var post := $Post as Node2D
+	post.position.x += WORLD_W - old_w
+	var span := 2172.0 * panorama.scale.x
+	var step := span * 0.62
+	_panos = [panorama]
+	_pano_bases = [panorama.position.x]
+	var left := panorama.position.x - step
+	while left + span * 0.5 > -400.0:
+		var sky := panorama.duplicate() as Sprite2D
+		sky.position = Vector2(left, panorama.position.y)
+		add_child(sky)
+		move_child(sky, panorama.get_index())
+		_panos.append(sky)
+		_pano_bases.append(left)
+		left -= step
+	var right := panorama.position.x + step
+	while right - span * 0.5 < WORLD_W + 800.0:
+		var sky_r := panorama.duplicate() as Sprite2D
+		sky_r.position = Vector2(right, panorama.position.y)
+		add_child(sky_r)
+		move_child(sky_r, panorama.get_index())
+		_panos.append(sky_r)
+		_pano_bases.append(right)
+		right += step
 
 
 func _build_bounds() -> void:

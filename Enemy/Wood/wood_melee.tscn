@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Enemy/Wood/wood_melee.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://asset/wedding/32_wood_idle.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://asset/wedding/33_wood_attack.png" id="3_attack"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(160, 80)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(300, 220)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_punch"]
+size = Vector2(60, 80)
+
+[node name="WoodMelee" type="CharacterBody2D"]
+z_index = 6
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("1_script")
+idle_texture = ExtResource("2_idle")
+attack_texture = ExtResource("3_attack")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("2_idle")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="PunchHitbox" type="Area2D" parent="."]
+position = Vector2(145, 0)
+collision_layer = 32
+collision_mask = 8
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PunchHitbox"]
+shape = SubResource("RectangleShape2D_punch")

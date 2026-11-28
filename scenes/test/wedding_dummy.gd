@@ -65,11 +65,6 @@ func take_damage(_attacker) -> void:
 	var crack_i := 2 - health
 	if body != null and crack_i >= 0 and crack_i < _cracks.size() and _cracks[crack_i] != null:
 		body.texture = _cracks[crack_i]
-	modulate = Color(1, 0.86, 0.78)
-	var kick := create_tween()
-	kick.tween_property(self, "modulate", Color.WHITE, 0.16)
-	kick.parallel().tween_property(self, "rotation_degrees", -12.0, 0.07)
-	kick.tween_property(self, "rotation_degrees", 0.0, 0.14)
 
 
 func _vanish() -> void:
