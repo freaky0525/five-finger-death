@@ -1,0 +1,31 @@
+[gd_scene load_steps=14 format=3 uid="uid://cmsgnp4jexd4n"]
+
+[ext_resource type="Script" uid="uid://b4sjdp6rnno7q" path="res://ui/menu_hand.gd" id="1_i7m1x"]
+[ext_resource type="Texture2D" uid="uid://b4qlnvrr1lgxi" path="res://asset/ui/main_menu/hands_animation/001.png" id="2_2biiw"]
+[ext_resource type="Texture2D" uid="uid://dxwb4y1ymm5hq" path="res://asset/ui/main_menu/hands_animation/002.png" id="3_lk7kn"]
+[ext_resource type="Texture2D" uid="uid://c4nxhj668j81g" path="res://asset/ui/main_menu/hands_animation/003.png" id="4_7fq6b"]
+[ext_resource type="Texture2D" uid="uid://wxq3pov8tqka" path="res://asset/ui/main_menu/hands_animation/004.png" id="5_cq2qx"]
+[ext_resource type="Texture2D" uid="uid://bl7wtls0eb7dh" path="res://asset/ui/main_menu/hands_animation/005.png" id="6_myy6y"]
+[ext_resource type="Texture2D" uid="uid://do4ad12psa6nq" path="res://asset/ui/main_menu/hands_animation/006.png" id="7_hswlu"]
+[ext_resource type="Texture2D" uid="uid://b61hjwtkkfxrr" path="res://asset/ui/main_menu/hands_animation/007.png" id="8_j2pp3"]
+[ext_resource type="Texture2D" uid="uid://bhtvwjuyxnssr" path="res://asset/ui/main_menu/hands_animation/008.png" id="9_3ku0i"]
+[ext_resource type="Texture2D" uid="uid://dxr4237rt1y6k" path="res://asset/ui/main_menu/hands_animation/009.png" id="10_htlo5"]
+[ext_resource type="Texture2D" uid="uid://bbduyf1087g77" path="res://asset/ui/main_menu/hands_animation/010.png" id="11_me62b"]
+[ext_resource type="Texture2D" uid="uid://diocwlmk0l8mj" path="res://asset/ui/main_menu/hands_animation/011.png" id="12_woto3"]
+[ext_resource type="Texture2D" uid="uid://byu7002ludh5w" path="res://asset/ui/main_menu/hands_animation/012.png" id="13_q2543"]
+
+[node name="MenuHand" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_i7m1x")
+frames = Array[Texture2D]([ExtResource("2_2biiw"), ExtResource("3_lk7kn"), ExtResource("4_7fq6b"), ExtResource("5_cq2qx"), ExtResource("6_myy6y"), ExtResource("7_hswlu"), ExtResource("8_j2pp3"), ExtResource("9_3ku0i"), ExtResource("10_htlo5"), ExtResource("11_me62b"), ExtResource("12_woto3"), ExtResource("13_q2543")])
+
+[node name="HandTexture" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 651.0
+offset_bottom = 651.0
+texture = ExtResource("2_2biiw")
+expand_mode = 1
+stretch_mode = 5
