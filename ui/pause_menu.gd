@@ -160,8 +160,8 @@ func _ready() -> void:
 	volume_slider.value_changed.connect(_on_volume_changed)
 	fullscreen_button.pressed.connect(_toggle_fullscreen)
 	$SubPage/Card/VBox/Back.pressed.connect(_show_hand)
-	volume_slider.set_value_no_signal(0.0)
-	_on_volume_changed(0.0)
+	volume_slider.set_value_no_signal(50.0)
+	_on_volume_changed(50.0)
 	_update_fullscreen_label()
 
 

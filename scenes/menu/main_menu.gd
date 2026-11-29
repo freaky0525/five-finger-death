@@ -8,6 +8,7 @@ const MENU_FONT := preload("res://asset/fonts/CarvedWood.fnt")
 
 const DESIGN := Vector2(1920, 1080)
 const KNIFE_BLADE_DEG := 112.91
+const CURSOR_BLADE_DEG := 102.0
 const SAVE_PATH := "user://save.cfg"
 const OPENING_PATH := "res://scenes/test/test.tscn"
 const DIMMED := Color(0, 0, 0, 1)
@@ -46,6 +47,11 @@ var _from_scale := Vector2(0.78, 0.78)
 var _splinter_scale := Vector2.ONE
 var _stick_dir := 0
 var _loading := false
+var _cursor_stab_t := -1.0
+var _cursor_tip := Vector2.ZERO
+var _cursor_hit := false
+var _hand_image: Image
+var _blood_tex: Texture2D
 
 var _labels: Array[Label] = []
 var _poses: Array[Sprite2D] = []
@@ -54,10 +60,13 @@ var _label_scale: Array[Vector2] = []
 @onready var stage: Control = $Stage
 @onready var hand: Node2D = $Stage/Hand
 @onready var knife: Sprite2D = $Stage/Hand/Knife
+@onready var photo: TextureRect = $Stage/Hand/Photo
 @onready var splinter: TextureRect = $Stage/Hand/Splinter
 @onready var flash: ColorRect = $Flash
+var cursor_knife: Sprite2D
 var stab_player: AudioStreamPlayer
 var dull_player: AudioStreamPlayer
+var scream_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -85,7 +94,7 @@ func _ready() -> void:
 		hit.pressed.connect(_confirm_slot.bind(slot_index))
 	for pose in _poses:
 		pose.visible = false
-	knife.visible = true
+	knife.visible = false
 	_splinter_scale = splinter.scale
 	splinter.visible = false
 	_build_audio()
@@ -94,7 +103,9 @@ func _ready() -> void:
 	_layout()
 	var deg := _knife_deg(0)
 	_sync_knife(_tip_of(0) - _blade_dir(deg) * _lift, deg, _knife_scale(0))
+	_build_cursor_knife()
 	_build_dev_levels()
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 
 func _process(delta: float) -> void:
@@ -110,6 +121,19 @@ func _process(delta: float) -> void:
 	else:
 		_shake_vec = Vector2.ZERO
 	_layout()
+	_update_cursor_knife(delta)
+
+
+func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _gui_input(event: InputEvent) -> void:
+	if _loading or _motion == Motion.HOLD:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_begin_cursor_stab()
+		accept_event()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -271,6 +295,7 @@ func _confirm_slot(slot: int) -> void:
 		return
 	if _motion == Motion.STAB or _motion == Motion.REJECT or _motion == Motion.HOLD or _motion == Motion.WITHDRAW:
 		return
+	_begin_cursor_stab()
 	if slot != _index or _motion == Motion.SLIDE or _motion == Motion.INTRO:
 		_arm(slot, true)
 	else:
@@ -413,11 +438,17 @@ func _burst(at: Vector2) -> void:
 
 func _open_options() -> void:
 	stage.modulate = DIMMED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if cursor_knife:
+		cursor_knife.visible = false
 	PauseMenu.open_from_main_menu()
 
 
 func _on_options_closed() -> void:
 	stage.modulate = Color.WHITE
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	if cursor_knife:
+		cursor_knife.visible = true
 	_plunge_from = _plunge
 	_motion = Motion.WITHDRAW
 	_motion_t = 0.0
@@ -437,6 +468,157 @@ func _refresh_labels() -> void:
 			label.add_theme_color_override("font_color", Color(1, 1, 1, ink_alpha))
 			label.scale = base
 
+
+
+func _build_cursor_knife() -> void:
+	_hand_image = photo.texture.get_image()
+	_blood_tex = _make_blood_texture()
+	cursor_knife = Sprite2D.new()
+	cursor_knife.texture = knife.texture
+	cursor_knife.offset = knife.offset
+	cursor_knife.scale = Vector2(0.72, 0.72)
+	cursor_knife.z_index = 40
+	cursor_knife.rotation_degrees = CURSOR_BLADE_DEG - KNIFE_BLADE_DEG
+	stage.add_child(cursor_knife)
+
+
+func _begin_cursor_stab() -> void:
+	if cursor_knife == null or _cursor_stab_t >= 0.0:
+		return
+	_cursor_tip = stage.get_local_mouse_position()
+	_cursor_stab_t = 0.0
+	_cursor_hit = false
+
+
+func _update_cursor_knife(delta: float) -> void:
+	if cursor_knife == null or not cursor_knife.visible:
+		return
+	var dir := _blade_dir(CURSOR_BLADE_DEG)
+	if _cursor_stab_t < 0.0:
+		cursor_knife.position = stage.get_local_mouse_position()
+		return
+	_cursor_stab_t += delta
+	var pull_t := 0.06
+	var stab_t := 0.05
+	var hold_t := 0.1
+	var lift := 0.0
+	var plunge := 0.0
+	if _cursor_stab_t < pull_t:
+		lift = lerpf(0.0, 36.0, _cursor_stab_t / pull_t)
+	elif _cursor_stab_t < pull_t + stab_t:
+		var u := (_cursor_stab_t - pull_t) / stab_t
+		u = u * u
+		lift = lerpf(36.0, 0.0, u)
+		plunge = lerpf(0.0, 54.0, u)
+	else:
+		plunge = 54.0
+		if not _cursor_hit:
+			_cursor_hit = true
+			_on_cursor_impact()
+	cursor_knife.position = _cursor_tip + dir * (plunge - lift)
+	if _cursor_stab_t >= pull_t + stab_t + hold_t:
+		_cursor_stab_t = -1.0
+		_cursor_hit = false
+
+
+func _on_cursor_impact() -> void:
+	var tip: Vector2 = cursor_knife.position
+	if _hits_hand(tip):
+		stab_player.play()
+		scream_player.play()
+		_shake = 0.8
+		_spray_blood(tip, _blade_dir(CURSOR_BLADE_DEG))
+	elif _hits_table(tip):
+		stab_player.play()
+		_shake = 0.45
+		_burst(_stage_to_hand(tip))
+	else:
+		dull_player.play()
+
+
+func _hits_hand(stage_point: Vector2) -> bool:
+	if _hand_image == null or _hand_image.is_empty() or photo.size.x < 1.0 or photo.size.y < 1.0:
+		return false
+	var global_point: Vector2 = stage.get_global_transform() * stage_point
+	var local: Vector2 = photo.get_global_transform().affine_inverse() * global_point
+	if local.x < 0.0 or local.y < 0.0 or local.x >= photo.size.x or local.y >= photo.size.y:
+		return false
+	var px := int(local.x / photo.size.x * _hand_image.get_width())
+	var py := int(local.y / photo.size.y * _hand_image.get_height())
+	if px < 0 or py < 0 or px >= _hand_image.get_width() or py >= _hand_image.get_height():
+		return false
+	return _hand_image.get_pixel(px, py).a > 0.2
+
+
+func _hits_table(stage_point: Vector2) -> bool:
+	var wood := stage.get_node_or_null("Wood") as Control
+	if wood == null:
+		return false
+	return Rect2(wood.position, wood.size).has_point(stage_point)
+
+
+func _stage_to_hand(stage_point: Vector2) -> Vector2:
+	var global_point: Vector2 = stage.get_global_transform() * stage_point
+	return hand.to_local(global_point)
+
+
+func _spray_blood(at: Vector2, blade_dir: Vector2) -> void:
+	var back := -blade_dir
+	for i in 18:
+		var drop := Sprite2D.new()
+		drop.texture = _blood_tex
+		drop.position = at
+		drop.z_index = 28
+		drop.scale = Vector2.ONE * randf_range(0.35, 1.15)
+		drop.modulate = Color(0.62, 0.03, 0.03, 1.0)
+		stage.add_child(drop)
+		var spray := back.rotated(randf_range(-1.1, 1.1)) * randf_range(70.0, 230.0)
+		spray.y += randf_range(10.0, 80.0)
+		var pop := create_tween()
+		pop.tween_property(drop, "position", at + spray, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		pop.parallel().tween_property(drop, "modulate:a", 0.0, 0.34).set_delay(0.06)
+		pop.finished.connect(drop.queue_free)
+
+
+func _make_blood_texture() -> Texture2D:
+	var image := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	var center := Vector2(11.5, 11.5)
+	for y in 24:
+		for x in 24:
+			var d := Vector2(x, y).distance_to(center) / 11.5
+			var a := clampf(1.0 - smoothstep(0.35, 1.0, d), 0.0, 1.0)
+			image.set_pixel(x, y, Color(1, 1, 1, a))
+	return ImageTexture.create_from_image(image)
+
+
+func _make_scream() -> AudioStreamWAV:
+	var rate := 22050
+	var seconds := 0.46
+	var count := int(rate * seconds)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var phase := 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	for i in count:
+		var t := float(i) / float(rate)
+		var u := t / seconds
+		var freq := lerpf(720.0, 240.0, u) * (1.0 + sin(t * 46.0) * 0.04)
+		phase += TAU * freq / float(rate)
+		var env := sin(clampf(u, 0.0, 1.0) * PI)
+		env *= exp(-t * 2.2)
+		var voice := sin(phase) * 0.62 + sin(phase * 2.0) * 0.22 + sin(phase * 3.0) * 0.08
+		var breath := rng.randf_range(-1.0, 1.0) * exp(-t * 8.0) * 0.35
+		var sample := (voice + breath) * env
+		var s16 := int(clampf(sample, -1.0, 1.0) * 32767.0)
+		data[i * 2] = s16 & 255
+		data[i * 2 + 1] = (s16 >> 8) & 255
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = data
+	return stream
 
 
 func _build_dev_levels() -> void:
@@ -484,6 +666,10 @@ func _build_audio() -> void:
 	dull_player.stream = _make_wave(false)
 	dull_player.volume_db = -8.0
 	add_child(dull_player)
+	scream_player = AudioStreamPlayer.new()
+	scream_player.stream = _make_scream()
+	scream_player.volume_db = -2.0
+	add_child(scream_player)
 
 
 func _layout() -> void:

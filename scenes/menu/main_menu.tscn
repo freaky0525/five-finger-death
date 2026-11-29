@@ -1,7 +1,7 @@
 [gd_scene load_steps=16 format=3 uid="uid://df0mqs4nxqvf0"]
 
 [ext_resource type="Script" uid="uid://cotpuci184tdr" path="res://scenes/menu/main_menu.gd" id="1_menu"]
-[ext_resource type="Shader" uid="uid://by85c7mw6b6jv" path="res://asset/ui/main_menu/background.gdshader" id="2_1k4da"]
+[ext_resource type="Shader" path="res://asset/ui/main_menu/background.gdshader" id="2_1k4da"]
 [ext_resource type="Texture2D" uid="uid://b8nihx6wt5hpd" path="res://asset/ui/main_menu/table.jpg" id="2_table"]
 [ext_resource type="Texture2D" uid="uid://beutdcatryc6w" path="res://asset/ui/main_menu/hand.png" id="3_hand"]
 [ext_resource type="Texture2D" uid="uid://bwspdurep47gl" path="res://asset/ui/main_menu/hand_shadow.png" id="4_shadow"]
