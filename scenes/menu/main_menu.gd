@@ -2,10 +2,11 @@ extends Control
 
 # Layout lives on the scene nodes. Drag Hand, the four labels, and Knife_* in the 2D view.
 # Knife_* origin is the blade tip, so rotating a pose spins it around the tip.
-# 3 Prong Tree only draws capital letters.
-const USE_CARVED_FONT := true
-const MENU_FONT := preload("res://asset/fonts/CarvedWood.fnt")
+const MENU_FONT := preload("res://asset/fonts/MonsterRockerDEMO.otf")
 const SCREAM := preload("res://asset/audio/wilhelmscream.mp3")
+const HAND_STEP_FAR := 0.2
+const HAND_STEP_OVER := 0.05
+const HAND_STEP_STAB := 0.016
 
 const DESIGN := Vector2(1920, 1080)
 const KNIFE_BLADE_DEG := 112.91
@@ -53,6 +54,11 @@ var _cursor_tip := Vector2.ZERO
 var _cursor_hit := false
 var _hand_image: Image
 var _blood_tex: Texture2D
+var _hand_frames: Array[Texture2D] = []
+var _hand_masks: Array[Image] = []
+var _hand_frame_i := 0
+var _hand_frame_t := 0.0
+var _hand_frame_dir := 1
 
 var _labels: Array[Label] = []
 var _poses: Array[Sprite2D] = []
@@ -62,6 +68,7 @@ var _label_scale: Array[Vector2] = []
 @onready var hand: Node2D = $Stage/Hand
 @onready var knife: Sprite2D = $Stage/Hand/Knife
 @onready var photo: TextureRect = $Stage/Hand/Photo
+@onready var shadow: TextureRect = $Stage/Hand/Shadow
 @onready var splinter: TextureRect = $Stage/Hand/Splinter
 @onready var flash: ColorRect = $Flash
 var cursor_knife: Sprite2D
@@ -80,11 +87,7 @@ func _ready() -> void:
 		label.pivot_offset = label.size * 0.5
 		label.position = center - label.pivot_offset
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var face: Font = MENU_FONT if USE_CARVED_FONT else UIFonts.get_font()
-		label.add_theme_font_override("font", face)
-		label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.72))
-		label.add_theme_constant_override("shadow_offset_x", 2)
-		label.add_theme_constant_override("shadow_offset_y", 2)
+		label.add_theme_font_override("font", MENU_FONT)
 		_labels.append(label)
 		_label_scale.append(label.scale)
 		_poses.append(hand.get_node("Knife_" + slot_id) as Sprite2D)
@@ -104,6 +107,7 @@ func _ready() -> void:
 	_layout()
 	var deg := _knife_deg(0)
 	_sync_knife(_tip_of(0) - _blade_dir(deg) * _lift, deg, _knife_scale(0))
+	_load_hand_frames()
 	_build_cursor_knife()
 	_build_dev_levels()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
@@ -121,6 +125,7 @@ func _process(delta: float) -> void:
 	else:
 		_shake_vec = Vector2.ZERO
 	_layout()
+	_advance_hand(delta)
 	_update_cursor_knife(delta)
 
 
@@ -459,18 +464,67 @@ func _refresh_labels() -> void:
 		var missing := SLOT_IDS[i] == "continue" and not _has_save
 		var label := _labels[i]
 		var base := _label_scale[i] if i < _label_scale.size() else Vector2.ONE
-		if selected:
-			label.add_theme_color_override("font_color", Color.WHITE)
-			label.scale = base * 1.08
-		else:
-			var ink_alpha := 0.4 if missing else 0.92
-			label.add_theme_color_override("font_color", Color(1, 1, 1, ink_alpha))
-			label.scale = base
+		label.add_theme_color_override("font_color", Color(0, 0, 0, 1))
+		var shadow_a := 0.35 if missing else (1.0 if selected else 0.7)
+		label.add_theme_color_override("font_shadow_color", Color(0.82, 0.0, 0.02, shadow_a))
+		label.add_theme_constant_override("shadow_offset_x", 3 if selected else 2)
+		label.add_theme_constant_override("shadow_offset_y", 3 if selected else 2)
+		label.scale = base * (1.08 if selected else 1.0)
 
+
+
+func _load_hand_frames() -> void:
+	var folder := "res://asset/ui/main_menu/hands_animation"
+	var files := DirAccess.get_files_at(folder)
+	files.sort()
+	for file_name in files:
+		if not file_name.ends_with(".png"):
+			continue
+		var tex := load(folder + "/" + file_name) as Texture2D
+		if tex == null:
+			continue
+		_hand_frames.append(tex)
+		_hand_masks.append(tex.get_image())
+	if _hand_frames.is_empty():
+		return
+	_show_hand_frame(0)
+
+
+func _hand_frame_step() -> float:
+	if _cursor_stab_t >= 0.0:
+		return HAND_STEP_STAB
+	if cursor_knife != null and cursor_knife.visible and _hits_hand(cursor_knife.position):
+		return HAND_STEP_OVER
+	return HAND_STEP_FAR
+
+
+func _advance_hand(delta: float) -> void:
+	if _hand_frames.size() < 2:
+		return
+	_hand_frame_t += delta
+	if _hand_frame_t < _hand_frame_step():
+		return
+	_hand_frame_t = 0.0
+	var next := _hand_frame_i + _hand_frame_dir
+	if next < 0 or next >= _hand_frames.size():
+		_hand_frame_dir = -_hand_frame_dir
+		next = _hand_frame_i + _hand_frame_dir
+	_show_hand_frame(next)
+
+
+func _show_hand_frame(index: int) -> void:
+	_hand_frame_i = index
+	var tex := _hand_frames[index]
+	photo.texture = tex
+	shadow.texture = tex
+	_hand_image = _hand_masks[index]
 
 
 func _build_cursor_knife() -> void:
-	_hand_image = photo.texture.get_image()
+	if _hand_masks.is_empty():
+		_hand_image = photo.texture.get_image()
+	else:
+		_hand_image = _hand_masks[0]
 	_blood_tex = _make_blood_texture()
 	cursor_knife = Sprite2D.new()
 	cursor_knife.texture = knife.texture

@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://df0mqs4nxqvf0"]
+[gd_scene load_steps=21 format=3 uid="uid://df0mqs4nxqvf0"]
 
 [ext_resource type="Script" uid="uid://cotpuci184tdr" path="res://scenes/menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Shader" uid="uid://by85c7mw6b6jv" path="res://asset/ui/main_menu/background.gdshader" id="2_1k4da"]
@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://bh6my4t76rf3n" path="res://asset/ui/main_menu/logo.png" id="11_bbqo6"]
 [ext_resource type="AudioStream" uid="uid://cguxfvb3bk64w" path="res://asset/audio/main_menu.ogg" id="12_d4hu8"]
 [ext_resource type="Script" path="res://scenes/menu/menu_bg.gd" id="13_p1nwe"]
+[ext_resource type="Shader" uid="uid://di8kyf8g87weg" path="res://asset/ui/main_menu/logo_neon.gdshader" id="14_neon"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bbqo6"]
 shader = ExtResource("2_1k4da")
@@ -50,13 +51,27 @@ shader = ExtResource("8_vignette")
 shader = ExtResource("7_wrist")
 shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/fade_end = 0.09
+shader_parameter/softness = 0.008
+shader_parameter/silhouette = 0.82
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_photo"]
 shader = ExtResource("7_wrist")
 shader_parameter/tint = Color(1.05, 0.94, 0.86, 1)
 shader_parameter/fade_end = 0.09
+shader_parameter/softness = 0.0
+shader_parameter/silhouette = 0.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hit"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p1nwe"]
+shader = ExtResource("14_neon")
+shader_parameter/glow_color = Color(1, 0.02, 0.05, 1)
+shader_parameter/hot_color = Color(1, 0.35, 0.28, 1)
+shader_parameter/glow_radius = 0.034
+shader_parameter/intensity = 2.4
+shader_parameter/flicker = 0.35
+shader_parameter/breathe_speed = 6.5
+shader_parameter/tex_aspect = 1.441
 
 [node name="MainMenu" type="Control"]
 texture_filter = 2
@@ -102,7 +117,6 @@ position = Vector2(283, 735)
 rotation = -0.244346
 
 [node name="Shadow" type="TextureRect" parent="Stage/Hand"]
-modulate = Color(0, 0, 0, 0.36)
 material = SubResource("ShaderMaterial_shadow")
 offset_left = -542.4
 offset_top = -576.8
@@ -338,6 +352,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Logo" type="Sprite2D" parent="Stage"]
+material = SubResource("ShaderMaterial_p1nwe")
 position = Vector2(1528, 522)
 scale = Vector2(0.12658, 0.12658)
 texture = ExtResource("11_bbqo6")
