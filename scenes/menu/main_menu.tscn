@@ -331,6 +331,7 @@ metadata/_edit_lock_ = true
 
 [node name="Splinter" type="TextureRect" parent="."]
 z_index = 7
+layout_mode = 0
 offset_left = 952.335
 offset_top = 558.243
 offset_right = 1078.33
