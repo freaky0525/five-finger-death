@@ -53,9 +53,9 @@ var _label_scale: Array[Vector2] = []
 @onready var stage: Control = $Stage
 @onready var hand: Node2D = $Stage/Hand
 @onready var knife: Sprite2D = $Stage/Hand/Knife
-@onready var splinter: TextureRect = $Stage/Hand/Splinter
+@onready var splinter: TextureRect = $Splinter
 @onready var flash: ColorRect = $Flash
-var _bgm_was_playing := false
+#var _bgm_was_playing := true
 var stab_player: AudioStreamPlayer
 var dull_player: AudioStreamPlayer
 
