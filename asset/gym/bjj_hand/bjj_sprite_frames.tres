@@ -1,0 +1,71 @@
+[gd_resource type="SpriteFrames" load_steps=25 format=3]
+
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/idle/bjj_idle_00.png" id="1"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/idle/bjj_idle_01.png" id="2"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/idle/bjj_idle_02.png" id="3"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/idle/bjj_idle_03.png" id="4"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/idle/bjj_idle_04.png" id="5"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/idle/bjj_idle_05.png" id="6"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/idle/bjj_idle_06.png" id="7"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/idle/bjj_idle_07.png" id="8"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/crawl/bjj_crawl_00.png" id="9"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/crawl/bjj_crawl_01.png" id="10"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/crawl/bjj_crawl_02.png" id="11"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/crawl/bjj_crawl_03.png" id="12"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/crawl/bjj_crawl_04.png" id="13"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/crawl/bjj_crawl_05.png" id="14"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/crawl/bjj_crawl_06.png" id="15"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/crawl/bjj_crawl_07.png" id="16"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/grab/bjj_grab_00.png" id="17"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/grab/bjj_grab_01.png" id="18"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/grab/bjj_grab_02.png" id="19"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/grab/bjj_grab_03.png" id="20"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/grab/bjj_grab_04.png" id="21"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/grab/bjj_grab_05.png" id="22"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/grab/bjj_grab_06.png" id="23"]
+[ext_resource type="Texture2D" path="res://asset/gym/bjj_hand/frames/grab/bjj_grab_07.png" id="24"]
+
+[resource]
+animations = [{
+"frames": [
+{"duration": 8.0, "texture": ExtResource("1")},
+{"duration": 4.0, "texture": ExtResource("2")},
+{"duration": 4.0, "texture": ExtResource("3")},
+{"duration": 4.0, "texture": ExtResource("4")},
+{"duration": 4.0, "texture": ExtResource("5")},
+{"duration": 4.0, "texture": ExtResource("6")},
+{"duration": 6.0, "texture": ExtResource("7")},
+{"duration": 8.0, "texture": ExtResource("8")}
+],
+"loop": true,
+"name": &"idle",
+"speed": 24.0
+}, {
+"frames": [
+{"duration": 3.0, "texture": ExtResource("9")},
+{"duration": 3.0, "texture": ExtResource("10")},
+{"duration": 3.0, "texture": ExtResource("11")},
+{"duration": 3.0, "texture": ExtResource("12")},
+{"duration": 3.0, "texture": ExtResource("13")},
+{"duration": 3.0, "texture": ExtResource("14")},
+{"duration": 3.0, "texture": ExtResource("15")},
+{"duration": 3.0, "texture": ExtResource("16")}
+],
+"loop": true,
+"name": &"crawl",
+"speed": 24.0
+}, {
+"frames": [
+{"duration": 3.0, "texture": ExtResource("17")},
+{"duration": 4.0, "texture": ExtResource("18")},
+{"duration": 4.0, "texture": ExtResource("19")},
+{"duration": 2.0, "texture": ExtResource("20")},
+{"duration": 2.0, "texture": ExtResource("21")},
+{"duration": 2.0, "texture": ExtResource("22")},
+{"duration": 3.0, "texture": ExtResource("23")},
+{"duration": 4.0, "texture": ExtResource("24")}
+],
+"loop": false,
+"name": &"grab",
+"speed": 24.0
+}]

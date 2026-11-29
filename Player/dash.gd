@@ -8,7 +8,7 @@ var is_dashing = false
 
 
 func _process(_delta):
-	if player.menu_locked:
+	if player.menu_locked or player.is_grabbed:
 		if is_dashing:
 			is_dashing = false
 			$DashTimer.stop()

@@ -1,32 +1,283 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=32 format=3 uid="uid://c4o2ll47mvovp"]
 
-[ext_resource type="Script" path="res://scenes/gym/gym.gd" id="1_gym"]
-[ext_resource type="PackedScene" path="res://Player/player.tscn" id="2_player"]
-[ext_resource type="AudioStream" path="res://asset/audio/Five Finger Death bg music.mp3" id="3_music"]
-[ext_resource type="Script" path="res://ui/finger_health_ui.gd" id="4_fingers"]
-[ext_resource type="Texture2D" path="res://asset/ui/health/palm.png" id="5_palm"]
-[ext_resource type="Texture2D" path="res://asset/ui/health/pinky.png" id="6_pinky"]
-[ext_resource type="Texture2D" path="res://asset/ui/health/ring.png" id="7_ring"]
-[ext_resource type="Texture2D" path="res://asset/ui/health/middle.png" id="8_middle"]
-[ext_resource type="Texture2D" path="res://asset/ui/health/index.png" id="9_index"]
-[ext_resource type="Texture2D" path="res://asset/ui/health/thumb.png" id="10_thumb"]
-[ext_resource type="Script" path="res://ui/cigarette_ui.gd" id="11_cigs"]
-[ext_resource type="Texture2D" path="res://asset/items/cigar.png" id="12_cigar"]
+[ext_resource type="Script" uid="uid://c7mpgrtng7l10" path="res://scenes/gym/gym.gd" id="1_gym"]
+[ext_resource type="PackedScene" uid="uid://cepo2xhyk4vm8" path="res://Player/player.tscn" id="2_player"]
+[ext_resource type="AudioStream" uid="uid://cpynyctj5mk0d" path="res://asset/audio/Five Finger Death bg music.mp3" id="3_music"]
+[ext_resource type="Script" uid="uid://bty616xcalvhj" path="res://ui/finger_health_ui.gd" id="4_fingers"]
+[ext_resource type="Texture2D" uid="uid://bfw8h0sxt4k6n" path="res://asset/ui/health/palm.png" id="5_palm"]
+[ext_resource type="Texture2D" uid="uid://cf83o4lahys8h" path="res://asset/ui/health/pinky.png" id="6_pinky"]
+[ext_resource type="Texture2D" uid="uid://cfwehk1r6uyvn" path="res://asset/ui/health/ring.png" id="7_hring"]
+[ext_resource type="Texture2D" uid="uid://dbvnv4ipuabe6" path="res://asset/ui/health/middle.png" id="8_middle"]
+[ext_resource type="Texture2D" uid="uid://cm36eb1mqmwdm" path="res://asset/ui/health/index.png" id="9_index"]
+[ext_resource type="Texture2D" uid="uid://idywofr1m4qt" path="res://asset/ui/health/thumb.png" id="10_thumb"]
+[ext_resource type="Script" uid="uid://dcigui001" path="res://ui/cigarette_ui.gd" id="11_cigs"]
+[ext_resource type="Texture2D" uid="uid://276kdot5qsn6" path="res://asset/items/cigar.png" id="12_cigar"]
+[ext_resource type="Texture2D" uid="uid://clke1xcj12jco" path="res://asset/gym/zone_back.png" id="13_back"]
+[ext_resource type="Texture2D" uid="uid://dkib7du22j0gm" path="res://asset/gym/zone_ground.png" id="14_ground"]
+[ext_resource type="Texture2D" uid="uid://cw7p1pd4q2m1f" path="res://asset/gym/zone_front.png" id="15_front"]
+[ext_resource type="Texture2D" uid="uid://c4oxf4ee81oqe" path="res://asset/gym/zone_mat.png" id="16_mat"]
+[ext_resource type="PackedScene" path="res://world/gym/heavy_bag.tscn" id="17_bag"]
+[ext_resource type="Texture2D" uid="uid://bow5n1dwvc21k" path="res://asset/gym/bag_black.png" id="18_bblack"]
+[ext_resource type="Texture2D" uid="uid://ctwaegop7s5tk" path="res://asset/gym/bag_red.png" id="19_bred"]
+[ext_resource type="Texture2D" uid="uid://da6wamnj7ttvb" path="res://asset/gym/ring.png" id="20_ring"]
+[ext_resource type="Texture2D" uid="uid://ds2vmpcggs30y" path="res://asset/gym/bench.png" id="21_bench"]
+[ext_resource type="Texture2D" uid="uid://6k5iod4ysfnp" path="res://asset/gym/rack.png" id="22_rack"]
+[ext_resource type="PackedScene" path="res://Enemy/Gym/boxer.tscn" id="23_boxer"]
+[ext_resource type="PackedScene" path="res://Enemy/Gym/grappler.tscn" id="24_grappler"]
+[ext_resource type="PackedScene" path="res://Enemy/Gym/karate.tscn" id="25_karate"]
+[ext_resource type="PackedScene" uid="uid://cye7rf76bsp0f" path="res://Enemy/Spawner/enemy_spawner.tscn" id="26_spawn"]
+[ext_resource type="PackedScene" uid="uid://baihnlw3t3bnn" path="res://Enemy/Triggers/battle_trigger.tscn" id="27_trig"]
+[ext_resource type="PackedScene" uid="uid://cwave0one001" path="res://Enemy/Waves/wave_zone.tscn" id="28_wave"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ring"]
+size = Vector2(760, 140)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bench"]
+size = Vector2(460, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rack"]
+size = Vector2(200, 70)
 
 [node name="Gym" type="Node2D"]
-y_sort_enabled = true
 script = ExtResource("1_gym")
 
-[node name="Player" parent="." instance=ExtResource("2_player")]
-z_index = 0
-position = Vector2(760, 1360)
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(960, 540)
 
-[node name="Camera2D" parent="Player"]
-gameplay_y_offset_factor = 0.62
-limit_left = 0
-limit_top = 0
-limit_right = 3840
-limit_bottom = 2160
+[node name="ZoneBack" type="Node2D" parent="."]
+
+[node name="WallLeft" type="Sprite2D" parent="ZoneBack"]
+z_index = -30
+texture_filter = 1
+position = Vector2(960, 180)
+scale = Vector2(1.5, 0.967742)
+texture = ExtResource("13_back")
+
+[node name="WallRight" type="Sprite2D" parent="ZoneBack"]
+z_index = -30
+texture_filter = 1
+position = Vector2(2880, 180)
+scale = Vector2(1.5, 0.967742)
+texture = ExtResource("13_back")
+
+[node name="WallFarLeft" type="Sprite2D" parent="ZoneBack"]
+z_index = -30
+texture_filter = 1
+position = Vector2(4800, 180)
+scale = Vector2(1.5, 0.967742)
+texture = ExtResource("13_back")
+
+[node name="WallFarRight" type="Sprite2D" parent="ZoneBack"]
+z_index = -30
+texture_filter = 1
+position = Vector2(6720, 180)
+scale = Vector2(1.5, 0.967742)
+texture = ExtResource("13_back")
+
+[node name="Rail" type="Line2D" parent="ZoneBack"]
+z_index = -12
+points = PackedVector2Array(1280, 120, 1780, 120)
+width = 16.0
+default_color = Color(0.06, 0.06, 0.07, 1)
+
+[node name="BracketL" type="Line2D" parent="ZoneBack"]
+z_index = -12
+points = PackedVector2Array(1400, 112, 1400, 162)
+default_color = Color(0.12, 0.12, 0.13, 1)
+
+[node name="BracketM" type="Line2D" parent="ZoneBack"]
+z_index = -12
+points = PackedVector2Array(1660, 112, 1660, 162)
+default_color = Color(0.12, 0.12, 0.13, 1)
+
+[node name="ZoneGround" type="Node2D" parent="."]
+
+[node name="Floor" type="Sprite2D" parent="ZoneGround"]
+z_index = -25
+z_as_relative = false
+texture_filter = 1
+position = Vector2(1920, 540)
+scale = Vector2(3, 3)
+texture = ExtResource("14_ground")
+
+[node name="FloorFar" type="Sprite2D" parent="ZoneGround"]
+z_index = -25
+z_as_relative = false
+texture_filter = 1
+position = Vector2(5760, 540)
+scale = Vector2(3, 3)
+texture = ExtResource("14_ground")
+
+[node name="Mat" type="Sprite2D" parent="ZoneGround"]
+z_index = -20
+z_as_relative = false
+texture_filter = 1
+position = Vector2(1560, 430)
+scale = Vector2(0.62, 0.12)
+texture = ExtResource("16_mat")
+
+[node name="BagBlackL" parent="ZoneGround" instance=ExtResource("17_bag")]
+z_index = 4
+position = Vector2(1400, 640)
+bag_texture = ExtResource("18_bblack")
+
+[node name="BagRed" parent="ZoneGround" instance=ExtResource("17_bag")]
+z_index = 4
+position = Vector2(1660, 640)
+bag_texture = ExtResource("19_bred")
+phase = 1.7
+
+[node name="Ring" type="Node2D" parent="ZoneGround"]
+z_index = 3
+position = Vector2(6760, 530)
+
+[node name="Sprite" type="Sprite2D" parent="ZoneGround/Ring"]
+texture_filter = 1
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("20_ring")
+
+[node name="Block" type="StaticBody2D" parent="ZoneGround/Ring"]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZoneGround/Ring/Block"]
+position = Vector2(0, 100)
+shape = SubResource("RectangleShape2D_ring")
+
+[node name="ZoneFront" type="Node2D" parent="."]
+
+[node name="Front" type="Sprite2D" parent="ZoneFront"]
+z_index = -8
+z_as_relative = false
+texture_filter = 1
+position = Vector2(1920, 900)
+scale = Vector2(3, 3)
+texture = ExtResource("15_front")
+
+[node name="FrontFar" type="Sprite2D" parent="ZoneFront"]
+z_index = -8
+z_as_relative = false
+texture_filter = 1
+position = Vector2(5760, 900)
+scale = Vector2(3, 3)
+texture = ExtResource("15_front")
+
+[node name="Bench" type="Node2D" parent="ZoneFront"]
+z_index = 10
+position = Vector2(1180, 950)
+
+[node name="Sprite" type="Sprite2D" parent="ZoneFront/Bench"]
+texture_filter = 1
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("21_bench")
+
+[node name="Block" type="StaticBody2D" parent="ZoneFront/Bench"]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZoneFront/Bench/Block"]
+position = Vector2(0, 90)
+shape = SubResource("RectangleShape2D_bench")
+
+[node name="Rack" type="Node2D" parent="ZoneFront"]
+z_index = 10
+position = Vector2(1760, 930)
+
+[node name="Sprite" type="Sprite2D" parent="ZoneFront/Rack"]
+texture_filter = 1
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("22_rack")
+
+[node name="Block" type="StaticBody2D" parent="ZoneFront/Rack"]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZoneFront/Rack/Block"]
+position = Vector2(0, 130)
+shape = SubResource("RectangleShape2D_rack")
+
+[node name="Wave1Trigger" parent="." instance=ExtResource("27_trig")]
+position = Vector2(2300, 600)
+
+[node name="Wave1Back" parent="." instance=ExtResource("26_spawn")]
+position = Vector2(1750, 640)
+enemy_scene = ExtResource("23_boxer")
+spawn_limit = 1
+spawn_interval = 0.35
+
+[node name="Wave1Front" parent="." instance=ExtResource("26_spawn")]
+position = Vector2(2950, 620)
+enemy_scene = ExtResource("23_boxer")
+spawn_limit = 1
+spawn_interval = 0.35
+
+[node name="Wave1Zone" parent="." instance=ExtResource("28_wave")]
+border_left_x = 1200.0
+border_right_x = 3400.0
+trigger_paths = Array[NodePath]([NodePath("Wave1Trigger")])
+spawner_paths = Array[NodePath]([NodePath("Wave1Back"), NodePath("Wave1Front")])
+
+[node name="Wave2Trigger" parent="." instance=ExtResource("27_trig")]
+position = Vector2(4100, 600)
+
+[node name="Wave2Back" parent="." instance=ExtResource("26_spawn")]
+position = Vector2(3700, 580)
+enemy_scene = ExtResource("23_boxer")
+spawn_limit = 1
+spawn_interval = 0.35
+
+[node name="Wave2FrontGrappler" parent="." instance=ExtResource("26_spawn")]
+position = Vector2(4650, 650)
+enemy_scene = ExtResource("24_grappler")
+spawn_limit = 1
+spawn_interval = 0.45
+
+[node name="Wave2FrontBoxer" parent="." instance=ExtResource("26_spawn")]
+position = Vector2(5100, 620)
+enemy_scene = ExtResource("23_boxer")
+spawn_limit = 1
+spawn_interval = 0.45
+
+[node name="Wave2Zone" parent="." instance=ExtResource("28_wave")]
+border_left_x = 3500.0
+border_right_x = 5400.0
+trigger_paths = Array[NodePath]([NodePath("Wave2Trigger")])
+spawner_paths = Array[NodePath]([NodePath("Wave2Back"), NodePath("Wave2FrontGrappler"), NodePath("Wave2FrontBoxer")])
+
+[node name="Wave3Trigger" parent="." instance=ExtResource("27_trig")]
+position = Vector2(6000, 600)
+
+[node name="Wave3BackBoxer" parent="." instance=ExtResource("26_spawn")]
+position = Vector2(5550, 560)
+enemy_scene = ExtResource("23_boxer")
+spawn_limit = 1
+spawn_interval = 0.3
+
+[node name="Wave3BackGrappler" parent="." instance=ExtResource("26_spawn")]
+position = Vector2(5750, 680)
+enemy_scene = ExtResource("24_grappler")
+spawn_limit = 1
+spawn_interval = 0.3
+
+[node name="Wave3FrontBoxer" parent="." instance=ExtResource("26_spawn")]
+position = Vector2(6600, 620)
+enemy_scene = ExtResource("23_boxer")
+spawn_limit = 1
+spawn_interval = 0.45
+
+[node name="Wave3FrontPalm" parent="." instance=ExtResource("26_spawn")]
+position = Vector2(7100, 640)
+enemy_scene = ExtResource("25_karate")
+spawn_limit = 1
+spawn_interval = 0.45
+
+[node name="Wave3Zone" parent="." instance=ExtResource("28_wave")]
+border_left_x = 5300.0
+border_right_x = 7480.0
+trigger_paths = Array[NodePath]([NodePath("Wave3Trigger")])
+spawner_paths = Array[NodePath]([NodePath("Wave3BackBoxer"), NodePath("Wave3BackGrappler"), NodePath("Wave3FrontBoxer"), NodePath("Wave3FrontPalm")])
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+z_index = 7
+y_sort_enabled = false
+position = Vector2(640, 600)
 
 [node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3_music")
@@ -84,7 +335,7 @@ offset_left = -325.0
 offset_top = 159.0
 offset_right = 955.0
 offset_bottom = 879.0
-texture = ExtResource("7_ring")
+texture = ExtResource("7_hring")
 
 [node name="Pinky" type="TextureRect" parent="CanvasLayer/FingerHealthUI"]
 layout_mode = 0

@@ -17,7 +17,12 @@ var cigarettes: int = 0
 var is_dead = false
 var is_invincible := false
 var is_hurt := false
+var is_grabbed := false
+var pull_active := false
+var pull_velocity := Vector2.ZERO
 var menu_locked := false
+var _grab_serial := 0
+var _hurt_serial := 0
 var dialogue_performance_active := false
 var _dialogue_home_position := Vector2.ZERO
 
@@ -31,12 +36,21 @@ func _ready():
 
 
 func _physics_process(_delta):
+	var pulled := pull_active
+	var suction := pull_velocity
+	pull_active = false
+
 	if is_dead:
 		velocity = Vector2.ZERO
 		return
 
 	if menu_locked:
 		velocity = Vector2.ZERO
+		return
+
+	if is_grabbed:
+		velocity = Vector2.ZERO
+		move_and_slide()
 		return
 
 	if is_hurt:
@@ -55,10 +69,12 @@ func _physics_process(_delta):
 		velocity = Vector2.ZERO
 	elif $DashComponent.is_dashing:
 		velocity = direction.normalized() * $DashComponent.dash_speed
+	elif pulled:
+		velocity = suction
 	else:
 		velocity = direction * speed
 
-	if $CombatComponent.is_attacking:
+	if $CombatComponent.is_attacking and not pulled:
 		velocity = velocity * 0.2
 
 	move_and_slide()
@@ -103,6 +119,14 @@ func _process(_delta):
 		return
 
 	if menu_locked:
+		return
+
+	if is_grabbed:
+		sprite.modulate = Color(0.62, 0.74, 1.0)
+		if $CombatComponent.is_attacking:
+			anim.play("punch")
+		else:
+			anim.play("idle")
 		return
 
 	if is_hurt:
@@ -159,10 +183,20 @@ func take_damage(attacker, damage_amount: int = 1):
 
 
 func _apply_hit_reaction(attacker: Node2D) -> void:
+	_hurt_serial += 1
+	var serial := _hurt_serial
 	is_invincible = true
 	var passthrough: bool = false
+	var knock_scale := 1.0
+	var lock_time := invincibility_duration
 	if attacker != null and is_instance_valid(attacker):
 		passthrough = attacker.get("passthrough_on_hit") == true
+		var custom_knock = attacker.get("combo_knock_scale")
+		if typeof(custom_knock) == TYPE_FLOAT or typeof(custom_knock) == TYPE_INT:
+			knock_scale = float(custom_knock)
+		var custom_lock = attacker.get("hit_lock")
+		if typeof(custom_lock) == TYPE_FLOAT or typeof(custom_lock) == TYPE_INT:
+			lock_time = float(custom_lock)
 
 	if not passthrough:
 		is_hurt = true
@@ -173,12 +207,14 @@ func _apply_hit_reaction(attacker: Node2D) -> void:
 			knock_dir = Vector2.RIGHT if not sprite.flip_h else Vector2.LEFT
 		else:
 			knock_dir = knock_dir.normalized()
-		velocity = knock_dir * knockback_force
+		velocity = knock_dir * knockback_force * knock_scale
 
 	_flash_hurt()
-	await get_tree().create_timer(invincibility_duration).timeout
+	await get_tree().create_timer(lock_time).timeout
 
 	if not is_instance_valid(self) or is_dead:
+		return
+	if serial != _hurt_serial:
 		return
 
 	is_invincible = false
@@ -191,6 +227,26 @@ func _flash_hurt() -> void:
 	tween.set_loops(3)
 	tween.tween_property(sprite, "modulate", Color(1.0, 0.35, 0.35, 0.45), 0.08)
 	tween.tween_property(sprite, "modulate", Color.WHITE, 0.08)
+
+
+func lock_movement(duration: float) -> void:
+	_grab_serial += 1
+	var serial := _grab_serial
+	is_grabbed = true
+	sprite.modulate = Color(0.62, 0.74, 1.0)
+	await get_tree().create_timer(duration).timeout
+	if serial != _grab_serial or not is_instance_valid(self):
+		return
+	is_grabbed = false
+	if not is_hurt and not is_dead:
+		sprite.modulate = Color.WHITE
+
+
+func release_movement_lock() -> void:
+	_grab_serial += 1
+	is_grabbed = false
+	if is_instance_valid(sprite) and not is_hurt and not is_dead:
+		sprite.modulate = Color.WHITE
 
 
 func add_cigarettes(amount: int = 1) -> void:

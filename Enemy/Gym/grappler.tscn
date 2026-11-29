@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Enemy/Gym/grappler.gd" id="1_grappler"]
+[ext_resource type="SpriteFrames" path="res://asset/gym/bjj_hand/bjj_sprite_frames.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_foot"]
+size = Vector2(160, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(400, 260)
+
+[node name="Grappler" type="CharacterBody2D"]
+z_index = 8
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_grappler")
+health = 4
+speed = 88.0
+aggro_range = 2600.0
+
+[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
+autoplay = "idle"
+centered = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 140)
+shape = SubResource("RectangleShape2D_foot")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(20, 12)
+shape = SubResource("RectangleShape2D_hurt")

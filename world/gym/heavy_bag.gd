@@ -1,13 +1,24 @@
+@tool
 extends Node2D
 
-## Hanging bag. Origin is the rest position of the bottom, so Y-sort matches its depth.
-## The pivot is rope_length above that. A punch, a shove, or a neighbor sets it swinging.
+## Origin is the bottom of the bag at rest. Drag this node to move the bag.
+## The chain ends rope_length pixels above the origin.
 
 const HIT_SPEED := 1.4
 const MAX_ANGLE := 1.02
 
-@export var bag_texture: Texture2D
-@export var rope_length := 560.0
+@export var bag_texture: Texture2D:
+	set(value):
+		bag_texture = value
+		if is_node_ready():
+			_layout()
+
+@export var rope_length := 520.0:
+	set(value):
+		rope_length = maxf(value, 40.0)
+		if is_node_ready():
+			_layout()
+
 @export var phase := 0.0
 
 var _angle := 0.0
@@ -28,28 +39,14 @@ var _flash_tween: Tween
 
 
 func _ready() -> void:
-	add_to_group("heavy_bag")
-	if bag_texture == null:
+	_layout()
+	if Engine.is_editor_hint():
 		return
-	var tex_size := bag_texture.get_size()
-	var fit := rope_length / tex_size.y
-	_rest_scale = Vector2(fit, fit)
-	_radius = tex_size.x * fit * 0.48
-
-	var pivot := Node2D.new()
-	pivot.position = Vector2(0, -rope_length)
-	add_child(pivot)
-	_swing = Node2D.new()
-	pivot.add_child(_swing)
-
-	_sprite = Sprite2D.new()
-	_sprite.texture = bag_texture
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_sprite.scale = _rest_scale
-	_sprite.position = Vector2(0, rope_length * 0.5)
-	_swing.add_child(_sprite)
+	add_to_group("heavy_bag")
+	if _sprite == null:
+		return
 	_leather_area(_sprite, 16, 0, false)
-	_strike = _leather_area(_sprite, 32, 8, true)
+	_strike = _leather_area(_sprite, 32, 24, true)
 
 	_blocker = AnimatableBody2D.new()
 	_blocker.collision_layer = 1
@@ -99,8 +96,36 @@ func take_damage(attacker) -> void:
 	_play_thud(randf_range(0.94, 1.14))
 
 
-func _physics_process(delta: float) -> void:
+func _layout() -> void:
+	if bag_texture == null:
+		return
+	var pivot := get_node_or_null("Pivot") as Node2D
+	if pivot == null:
+		pivot = Node2D.new()
+		pivot.name = "Pivot"
+		add_child(pivot)
+	_swing = pivot.get_node_or_null("Swing") as Node2D
+	if _swing == null:
+		_swing = Node2D.new()
+		_swing.name = "Swing"
+		pivot.add_child(_swing)
+	_sprite = _swing.get_node_or_null("Sprite2D") as Sprite2D
 	if _sprite == null:
+		_sprite = Sprite2D.new()
+		_sprite.name = "Sprite2D"
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_swing.add_child(_sprite)
+	var fit := rope_length / bag_texture.get_height()
+	_rest_scale = Vector2(fit, fit)
+	_radius = bag_texture.get_width() * fit * 0.48
+	pivot.position = Vector2(0, -rope_length)
+	_sprite.texture = bag_texture
+	_sprite.scale = _rest_scale
+	_sprite.position = Vector2(0, rope_length * 0.5)
+
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint() or _sprite == null or _blocker == null:
 		return
 	_time += delta
 	_hit_cd = maxf(_hit_cd - delta, 0.0)
@@ -180,15 +205,20 @@ func _strike_player() -> void:
 	var moving_right := _vel > 0.0
 	for area in _strike.get_overlapping_areas():
 		var node: Node = area
-		while node != null:
-			if node.is_in_group("player") and node.has_method("take_damage"):
+		while node != null and node != self:
+			if node is CharacterBody2D and node.has_method("take_damage"):
 				var dx: float = node.global_position.x - foot.x
 				var in_front := (moving_right and dx > -30.0) or (not moving_right and dx < 30.0)
-				if in_front:
-					node.take_damage(self, 1)
+				var victim := node.is_in_group("player") or node.is_in_group("level_entity")
+				if in_front and victim:
+					if node.is_in_group("player"):
+						node.take_damage(self, 1)
+					else:
+						node.take_damage(self)
 					_vel *= 0.5
 					_hit_cd = 0.85
-				return
+					return
+				break
 			node = node.get_parent()
 
 
