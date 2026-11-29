@@ -107,7 +107,6 @@ func _ready() -> void:
 	_build_dev_levels()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
-
 func _process(delta: float) -> void:
 	_time += delta
 	if not _loading:
@@ -134,7 +133,6 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_begin_cursor_stab()
 		accept_event()
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _loading or event.is_echo():

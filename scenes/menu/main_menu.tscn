@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://df0mqs4nxqvf0"]
+[gd_scene load_steps=19 format=3 uid="uid://df0mqs4nxqvf0"]
 
 [ext_resource type="Script" uid="uid://cotpuci184tdr" path="res://scenes/menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Shader" path="res://asset/ui/main_menu/background.gdshader" id="2_1k4da"]
@@ -8,15 +8,28 @@
 [ext_resource type="Texture2D" uid="uid://cj0xee8akll4d" path="res://asset/ui/main_menu/knife.png" id="5_knife"]
 [ext_resource type="Texture2D" uid="uid://beyf5y1054pur" path="res://asset/ui/main_menu/splinter.png" id="6_splinter"]
 [ext_resource type="Shader" uid="uid://c2trk31rj6feq" path="res://ui/main_menu_wrist.gdshader" id="7_wrist"]
+[ext_resource type="FontFile" uid="uid://bgeaow00cb7l7" path="res://asset/fonts/MonsterRockerDEMO.otf" id="8_p1nwe"]
 [ext_resource type="Shader" uid="uid://vpxmbacpxwhs" path="res://ui/main_menu_vignette.gdshader" id="8_vignette"]
-[ext_resource type="FontFile" uid="uid://ocpjbdoqtvjo" path="res://asset/fonts/CarvedWood.fnt" id="9_prong"]
+[ext_resource type="Texture2D" uid="uid://bh6my4t76rf3n" path="res://asset/ui/main_menu/logo.png" id="11_bbqo6"]
+[ext_resource type="AudioStream" uid="uid://cguxfvb3bk64w" path="res://asset/audio/main_menu.ogg" id="12_d4hu8"]
+[ext_resource type="Script" uid="uid://c3xojtvfnqvtl" path="res://scenes/menu/menu_bg.gd" id="13_p1nwe"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bbqo6"]
 shader = ExtResource("2_1k4da")
-shader_parameter/hue_speed = 0.652
-shader_parameter/brightness_speed = 1.0
-shader_parameter/brightness_min = 0.8
-shader_parameter/brightness_max = 1.15
+shader_parameter/lock_to_red_hue = true
+shader_parameter/hue_center = 0.0
+shader_parameter/hue_range = 0.05
+shader_parameter/hue_speed = 0.0
+shader_parameter/sat_speed = 5.0
+shader_parameter/sat_min = 0.763
+shader_parameter/sat_max = 1.828
+shader_parameter/brightness_speed = 3.309
+shader_parameter/brightness_min = 0.65
+shader_parameter/brightness_max = 1.05
+shader_parameter/flicker_speed = 14.0
+shader_parameter/flicker_chance = 0.06
+shader_parameter/flicker_dark = 0.455
+shader_parameter/flicker_bright = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("8_vignette")
@@ -45,10 +58,10 @@ script = ExtResource("1_menu")
 
 [node name="Stage" type="Control" parent="."]
 anchors_preset = 0
-offset_left = -6.0
-offset_top = -4.0
-offset_right = 1914.0
-offset_bottom = 1076.0
+offset_left = 229.0
+offset_top = 33.0
+offset_right = 2149.0
+offset_bottom = 1113.0
 mouse_filter = 2
 
 [node name="Background" type="TextureRect" parent="Stage"]
@@ -101,18 +114,18 @@ metadata/_edit_lock_ = true
 
 [node name="new_game" type="Label" parent="Stage/Hand"]
 z_index = 3
-offset_left = 225.527
-offset_top = -433.311
-offset_right = 702.527
-offset_bottom = -337.311
+offset_left = 234.772
+offset_top = -387.721
+offset_right = 711.772
+offset_bottom = -291.721
 rotation = -0.487597
 scale = Vector2(1.17177, 1.08796)
 pivot_offset = Vector2(140, 32)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(1, 0, 0, 0.705882)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_fonts/font = ExtResource("9_prong")
+theme_override_fonts/font = ExtResource("8_p1nwe")
 theme_override_font_sizes/font_size = 64
 text = "NEW GAME"
 horizontal_alignment = 1
@@ -152,11 +165,11 @@ offset_bottom = -144.952
 rotation = -0.20944
 scale = Vector2(0.821128, 0.857075)
 pivot_offset = Vector2(140, 32)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(1, 0, 0, 0.705882)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_fonts/font = ExtResource("9_prong")
+theme_override_fonts/font = ExtResource("8_p1nwe")
 theme_override_font_sizes/font_size = 64
 text = "CONTINUE"
 horizontal_alignment = 1
@@ -196,11 +209,11 @@ offset_bottom = 74.0561
 rotation = 0.139626
 scale = Vector2(0.805283, 0.796914)
 pivot_offset = Vector2(140, 32)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(1, 0, 0, 0.705882)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_fonts/font = ExtResource("9_prong")
+theme_override_fonts/font = ExtResource("8_p1nwe")
 theme_override_font_sizes/font_size = 64
 text = "OPTIONS"
 horizontal_alignment = 1
@@ -233,18 +246,18 @@ offset = Vector2(203.5, -466.5)
 
 [node name="exit" type="Label" parent="Stage/Hand"]
 z_index = 3
-offset_left = 350.587
-offset_top = 193.564
-offset_right = 630.587
-offset_bottom = 266.453
+offset_left = 259.142
+offset_top = 180.04
+offset_right = 539.142
+offset_bottom = 268.04
 rotation = 0.612025
 scale = Vector2(0.687007, 0.70415)
 pivot_offset = Vector2(140, 32)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(1, 0, 0, 0.705882)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_fonts/font = ExtResource("9_prong")
+theme_override_fonts/font = ExtResource("8_p1nwe")
 theme_override_font_sizes/font_size = 64
 text = "EXIT"
 horizontal_alignment = 1
@@ -295,17 +308,15 @@ texture = ExtResource("5_knife")
 offset = Vector2(203.5, -466.5)
 metadata/_edit_lock_ = true
 
-[node name="Splinter" type="TextureRect" parent="Stage/Hand"]
-z_index = 7
-offset_left = 478.0
-offset_top = -97.0
-offset_right = 604.0
-offset_bottom = 85.0
-pivot_offset = Vector2(104, 117.5)
-mouse_filter = 2
-texture = ExtResource("6_splinter")
-expand_mode = 1
-stretch_mode = 5
+[node name="MenuBG" type="AudioStreamPlayer" parent="Stage/Hand"]
+stream = ExtResource("12_d4hu8")
+autoplay = true
+script = ExtResource("13_p1nwe")
+
+[node name="Logo" type="Sprite2D" parent="Stage"]
+position = Vector2(1528, 522)
+scale = Vector2(0.12658, 0.12658)
+texture = ExtResource("11_bbqo6")
 
 [node name="Flash" type="ColorRect" parent="."]
 layout_mode = 1
@@ -317,3 +328,15 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 0.96, 0.9, 0)
 metadata/_edit_lock_ = true
+
+[node name="Splinter" type="TextureRect" parent="."]
+z_index = 7
+offset_left = 952.335
+offset_top = 558.243
+offset_right = 1078.33
+offset_bottom = 740.243
+pivot_offset = Vector2(104, 117.5)
+mouse_filter = 2
+texture = ExtResource("6_splinter")
+expand_mode = 1
+stretch_mode = 5
