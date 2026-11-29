@@ -5,6 +5,7 @@ extends Control
 # 3 Prong Tree only draws capital letters.
 const USE_CARVED_FONT := true
 const MENU_FONT := preload("res://asset/fonts/CarvedWood.fnt")
+const SCREAM := preload("res://asset/audio/wilhelmscream.mp3")
 
 const DESIGN := Vector2(1920, 1080)
 const KNIFE_BLADE_DEG := 112.91
@@ -589,36 +590,6 @@ func _make_blood_texture() -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
-func _make_scream() -> AudioStreamWAV:
-	var rate := 22050
-	var seconds := 0.46
-	var count := int(rate * seconds)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	var phase := 0.0
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 77
-	for i in count:
-		var t := float(i) / float(rate)
-		var u := t / seconds
-		var freq := lerpf(720.0, 240.0, u) * (1.0 + sin(t * 46.0) * 0.04)
-		phase += TAU * freq / float(rate)
-		var env := sin(clampf(u, 0.0, 1.0) * PI)
-		env *= exp(-t * 2.2)
-		var voice := sin(phase) * 0.62 + sin(phase * 2.0) * 0.22 + sin(phase * 3.0) * 0.08
-		var breath := rng.randf_range(-1.0, 1.0) * exp(-t * 8.0) * 0.35
-		var sample := (voice + breath) * env
-		var s16 := int(clampf(sample, -1.0, 1.0) * 32767.0)
-		data[i * 2] = s16 & 255
-		data[i * 2 + 1] = (s16 >> 8) & 255
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = rate
-	stream.stereo = false
-	stream.data = data
-	return stream
-
-
 func _build_dev_levels() -> void:
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -665,7 +636,7 @@ func _build_audio() -> void:
 	dull_player.volume_db = -8.0
 	add_child(dull_player)
 	scream_player = AudioStreamPlayer.new()
-	scream_player.stream = _make_scream()
+	scream_player.stream = SCREAM
 	scream_player.volume_db = -2.0
 	add_child(scream_player)
 

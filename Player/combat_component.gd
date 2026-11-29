@@ -4,6 +4,7 @@ extends Node
 @onready var hitbox_area = $"../PunchHitbox"
 @onready var hitbox_shape = $"../PunchHitbox/CollisionShape2D"
 @onready var sprite = $"../Sprite2D"
+@onready var attack_sfx: AudioStreamPlayer = $"../AttackSfx"
 
 var is_attacking = false
 
@@ -16,6 +17,8 @@ func _process(_delta):
 
 func punch():
 	is_attacking = true
+	if attack_sfx:
+		attack_sfx.play()
 	
 	# Flip the hitbox based on where the player is looking
 	if sprite.flip_h:

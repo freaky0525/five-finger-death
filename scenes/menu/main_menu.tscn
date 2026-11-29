@@ -30,6 +30,18 @@ shader_parameter/flicker_speed = 14.0
 shader_parameter/flicker_chance = 0.06
 shader_parameter/flicker_dark = 0.455
 shader_parameter/flicker_bright = 1.0
+shader_parameter/mirror_rotation = 0.0
+shader_parameter/result_rotation = 0.0
+shader_parameter/mirrors = 5.0
+shader_parameter/offset_x = 0.185
+shader_parameter/offset_y = 0.5
+shader_parameter/center_x = 0.183
+shader_parameter/center_y = 0.175
+shader_parameter/trim_x = 0.0
+shader_parameter/trim_y = 0.0
+shader_parameter/zoom = 100.0
+shader_parameter/y_spin = 0.12
+shader_parameter/tex_size = Vector2(1024, 576)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("8_vignette")

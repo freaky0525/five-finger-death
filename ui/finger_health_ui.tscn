@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3 uid="uid://8nocmqo6jlaj"]
+
+[ext_resource type="Script" uid="uid://bty616xcalvhj" path="res://ui/finger_health_ui.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dxilc5lrhpi7f" path="res://asset/ui/health/hand/states/hp_5.png" id="2_hand"]
+
+[node name="FingerHealthUI" type="Control"]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = -483.0
+offset_right = 483.76
+offset_bottom = 17.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Hand" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.282
+anchor_right = 0.931
+anchor_bottom = 1.282
+offset_left = -33.0
+offset_right = 0.0344238
+offset_bottom = -6.10352e-05
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_hand")
+expand_mode = 1
+stretch_mode = 5
