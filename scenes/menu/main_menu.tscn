@@ -340,3 +340,16 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 0.96, 0.9, 0)
 metadata/_edit_lock_ = true
+
+[node name="Splinter" type="TextureRect" parent="."]
+z_index = 7
+layout_mode = 0
+offset_left = 952.335
+offset_top = 558.243
+offset_right = 1078.33
+offset_bottom = 740.243
+pivot_offset = Vector2(104, 117.5)
+mouse_filter = 2
+texture = ExtResource("6_splinter")
+expand_mode = 1
+stretch_mode = 5
