@@ -1,10 +1,9 @@
-[gd_scene load_steps=16 format=3 uid="uid://b4bi0f3d0jxqy"]
+[gd_scene load_steps=14 format=3 uid="uid://b4bi0f3d0jxqy"]
 
 [ext_resource type="Script" uid="uid://b4bi0f3dy6y3y" path="res://ui/pause_menu.gd" id="1_pause"]
-[ext_resource type="Shader" path="res://ui/pause_turn.gdshader" id="2_turn"]
-[ext_resource type="Shader" path="res://ui/pause_paper.gdshader" id="3_paper"]
-[ext_resource type="Shader" uid="uid://0cg6gmmdxpyu" path="res://ui/pause_chroma.gdshader" id="4_chroma"]
-[ext_resource type="Texture2D" uid="uid://xewoemqbd0gu" path="res://asset/ui/pause/frame_01.jpg" id="5_frame"]
+[ext_resource type="Shader" uid="uid://bylbm1in7megg" path="res://ui/pause_turn.gdshader" id="2_turn"]
+[ext_resource type="Shader" uid="uid://bb0rjff8v3pou" path="res://ui/pause_paper.gdshader" id="3_paper"]
+[ext_resource type="Texture2D" uid="uid://cwyspm77ach4c" path="res://asset/ui/pause/frame_01.png" id="5_frame"]
 [ext_resource type="FontFile" uid="uid://d0r54e7cp4ni" path="res://asset/fonts/BlackCasper.ttf" id="6_title"]
 [ext_resource type="FontFile" uid="uid://bgeaow00cb7l7" path="res://asset/fonts/MonsterRockerDEMO.otf" id="7_item"]
 [ext_resource type="FontFile" uid="uid://pewov7koyf5r" path="res://asset/fonts/3Dumb Pro 03.ttf" id="8_body"]
@@ -77,12 +76,6 @@ shader_parameter/margin_x = 80.0
 shader_parameter/grain = 0.08
 shader_parameter/stains = 0.4
 shader_parameter/edge_shade = 0.3
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hand"]
-shader = ExtResource("4_chroma")
-shader_parameter/cutoff = 0.14
-shader_parameter/softness = 0.05
-shader_parameter/paper_cut = 0.0
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -296,13 +289,12 @@ text = "ESC  RESUME"
 horizontal_alignment = 2
 
 [node name="Hand" type="TextureRect" parent="."]
-material = SubResource("ShaderMaterial_hand")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-pivot_offset = Vector2(960, 594)
+pivot_offset = Vector2(960, 670)
 mouse_filter = 2
 texture = ExtResource("5_frame")
 expand_mode = 1
@@ -312,6 +304,10 @@ stretch_mode = 6
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 13.0
+offset_top = -110.0
+offset_right = 13.0
+offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2

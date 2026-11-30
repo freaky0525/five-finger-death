@@ -4,22 +4,19 @@ signal dismissed
 
 const MAIN_MENU_PATH := "res://scenes/menu/main_menu.tscn"
 const BURST_PATHS := [
-	"res://asset/ui/pause/frame_01.jpg",
-	"res://asset/ui/pause/frame_02.jpg",
-	"res://asset/ui/pause/frame_03.jpg",
-	"res://asset/ui/pause/frame_04.jpg",
-	"res://asset/ui/pause/frame_05.jpg",
+	"res://asset/ui/pause/frame_01.png",
+	"res://asset/ui/pause/frame_02.png",
+	"res://asset/ui/pause/frame_03.png",
+	"res://asset/ui/pause/frame_04.png",
+	"res://asset/ui/pause/frame_05.png",
 ]
 const GRIP_PATHS := [
-	"res://asset/ui/pause/frame_05.jpg",
-	"res://asset/ui/pause/frame_06.jpg",
-	"res://asset/ui/pause/frame_07.jpg",
-	"res://asset/ui/pause/frame_08.jpg",
-	"res://asset/ui/pause/frame_09.jpg",
+	"res://asset/ui/pause/frame_04.png",
+	"res://asset/ui/pause/frame_05.png",
 ]
-const BURST_HOLD := [0.08, 0.05, 0.05, 0.05, 0.05]
+const BURST_HOLD := [0.07, 0.05, 0.05, 0.05, 0.06]
 const RETRACT_HOLD := [0.04, 0.04, 0.04, 0.05, 0.06]
-const GRIP_HOLD := 0.08
+const GRIP_HOLD := 0.12
 const HAND_DROP := 1250.0
 const HAND_DROP_DEG := 12.0
 const SKIP_SPEED := 4.0
@@ -27,10 +24,16 @@ const SKIP_SPEED := 4.0
 enum Page { MAIN, VOLUME, DISPLAY, CONTROLS }
 
 @export_group("Hand")
-@export var grab_zoom := 1.7 ## 手撲向鏡頭後的放大倍率（越大手越貼近鏡頭、指縫越少）
-@export var palm_pivot := Vector2(0.5, 0.55) ## 手放大時的中心點（畫面比例，約在掌心）
-@export var grab_time := 0.15 ## 手撲向鏡頭所花的秒數
+@export var grab_zoom := 1.50 ## 手撲向鏡頭後的放大倍率（越大手越貼近鏡頭、指縫越少）
+@export var palm_pivot := Vector2(0.5, 0.62) ## 手放大時的中心點（畫面比例，約在掌心）
+@export var grab_time := 0.14 ## 手撲向鏡頭所花的秒數
 @export var release_time := 0.24 ## 轉完後手放開、掉出畫面的秒數
+@export_group("Grip Shake")
+@export var grip_shake_strength := 0.032 ## 抓住鏡頭時背景晃動幅度（畫面比例）
+@export var grip_shake_jerk := 70.0 ## 晃動加速度（越大越碎、越抖）
+@export var grip_shake_damp := 8.0 ## 晃動阻尼（越大越快停下來）
+@export var grip_shake_return := 5.0 ## 拉回畫面中心的力道
+@export var grip_blur_scale := 0.85 ## 晃動造成的背景動態模糊強度
 @export_group("Camera Turn")
 @export var turn_time := 0.75 ## 鏡頭轉 180 度所花的秒數
 @export_range(-1, 1, 2) var turn_direction := 1 ## 1 = 往右轉，-1 = 往左轉
@@ -38,7 +41,7 @@ enum Page { MAIN, VOLUME, DISPLAY, CONTROLS }
 @export var fov_kick_deg := 10.0 ## 轉到一半時額外拉寬的視角
 @export var roll_deg := 6.0 ## 轉動時鏡頭的傾斜角度
 @export var anticipation := 0.9 ## 起手反向轉與結尾回彈的力道（0 = 沒有）
-@export var motion_blur := 1.0 ## 轉動時的動態模糊強度（0 = 關閉）
+@export var motion_blur := 0.01 ## 轉動時的動態模糊強度（0 = 關閉）
 @export var paused_desaturate := 0.35 ## 被抓住後遊戲畫面的去飽和程度
 @export_group("Sound")
 @export var sfx_volume_db := -6.0 ## 抓住與轉動音效的音量（-80 = 靜音）
@@ -64,10 +67,12 @@ var _fov := 60.0
 var _blur := 0.0
 var _desat := 0.0
 var _shake := 0.0
+var _grip_shake_pos := Vector2.ZERO
+var _grip_shake_vel := Vector2.ZERO
+var _grip_blur := 0.0
 var _hand_home := Vector2.ZERO
 var _hand_offset := Vector2.ZERO
 var _world_mat: ShaderMaterial
-var _hand_mat: ShaderMaterial
 var _thud_player: AudioStreamPlayer
 var _whoosh_player: AudioStreamPlayer
 
@@ -101,9 +106,9 @@ func _ready() -> void:
 	_burst_frames = _load_textures(BURST_PATHS)
 	_grip_frames = _load_textures(GRIP_PATHS)
 	_world_mat = world.material as ShaderMaterial
-	_hand_mat = hand.material as ShaderMaterial
 	_world_mat.set_shader_parameter("paper_tex", paper_viewport.get_texture())
 	_hand_home = hand.position
+	hand.material = null
 	# The World shader draws the paper (also in perspective while turning),
 	# so the container stays visible only to keep the SubViewport rendering and to forward input.
 	paper_input.self_modulate.a = 0.0
@@ -119,15 +124,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
-	if _gripping and _grip_frames.size() > 1:
-		_grip_t += delta
-		if _grip_t >= GRIP_HOLD:
-			_grip_t = 0.0
-			_grip_i += _grip_dir
-			if _grip_i <= 0 or _grip_i >= _grip_frames.size() - 1:
-				_grip_dir = -_grip_dir
-			_grip_i = clampi(_grip_i, 0, _grip_frames.size() - 1)
-			hand.texture = _grip_frames[_grip_i]
+	if _gripping:
+		_update_grip_shake(delta)
+	else:
+		_grip_shake_vel = Vector2.ZERO
+		_grip_shake_pos = _grip_shake_pos.lerp(Vector2.ZERO, minf(1.0, delta * 10.0))
+		_grip_blur = lerpf(_grip_blur, 0.0, minf(1.0, delta * 12.0))
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta * 4.0)
 	if flash.color.a > 0.0:
@@ -276,20 +278,21 @@ func _hide_overlay() -> void:
 func _burst() -> void:
 	for i in _burst_frames.size():
 		hand.texture = _burst_frames[i]
+		hand.scale = Vector2.ONE * _burst_scale(i)
 		if i == 1:
 			_kick(0.35, Color(1.0, 0.96, 0.9, 0.3))
 		await _wait(BURST_HOLD[mini(i, BURST_HOLD.size() - 1)])
 
 
 func _grab() -> void:
-	_grip_i = 0
-	_grip_dir = 1
+	_grip_i = maxi(_grip_frames.size() - 1, 0)
+	_grip_dir = -1
 	_grip_t = 0.0
 	if not _grip_frames.is_empty():
-		hand.texture = _grip_frames[0]
+		hand.texture = _grip_frames[_grip_i]
+	var from_scale := hand.scale.x
 	await _animate(grab_time, func(u: float) -> void:
-		hand.scale = Vector2.ONE * lerpf(1.0, grab_zoom, u * u)
-		_hand_mat.set_shader_parameter("paper_cut", u)
+		hand.scale = Vector2.ONE * lerpf(from_scale, grab_zoom, u * u)
 		_desat = paused_desaturate * u
 	)
 	_gripping = true
@@ -310,9 +313,9 @@ func _release() -> void:
 func _regrab() -> void:
 	hand.visible = true
 	hand.scale = Vector2.ONE * grab_zoom
+	_grip_i = maxi(_grip_frames.size() - 1, 0)
 	if not _grip_frames.is_empty():
-		hand.texture = _grip_frames[0]
-	_hand_mat.set_shader_parameter("paper_cut", 1.0)
+		hand.texture = _grip_frames[_grip_i]
 	await _animate(grab_time * 1.2, func(u: float) -> void:
 		var rest := (1.0 - u) * (1.0 - u)
 		_hand_offset = Vector2(0.0, HAND_DROP * rest)
@@ -333,7 +336,6 @@ func _retreat() -> void:
 	await _animate(grab_time, func(u: float) -> void:
 		var e := 1.0 - (1.0 - u) * (1.0 - u)
 		hand.scale = Vector2.ONE * lerpf(grab_zoom, 1.0, e)
-		_hand_mat.set_shader_parameter("paper_cut", 1.0 - u)
 		_desat = paused_desaturate * (1.0 - u)
 	)
 	for i in range(_burst_frames.size() - 1, -1, -1):
@@ -355,13 +357,11 @@ func _turn_to(target: float, duration: float) -> void:
 		var swing := sin(clampf(e, 0.0, 1.0) * PI)
 		_roll = deg_to_rad(roll_deg) * swing * signf(span)
 		_fov = fov_deg + fov_kick_deg * swing
-		hand.rotation = _roll * 0.5
 	)
 	_yaw = target
 	_blur = 0.0
 	_roll = 0.0
 	_fov = fov_deg
-	hand.rotation = 0.0
 
 
 func _turn_curve(u: float) -> float:
@@ -391,19 +391,46 @@ func _wait(seconds: float) -> void:
 func _kick(strength: float, flash_color: Color) -> void:
 	_shake = maxf(_shake, strength)
 	flash.color = flash_color
+	if _gripping:
+		_grip_shake_vel += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength * 2.4
+
+
+func _burst_scale(frame_i: int) -> float:
+	var last := maxi(_burst_frames.size() - 1, 1)
+	var u := float(frame_i) / float(last)
+	# Keep early frames near 1x, then ramp hard on the last two so it feels like a grab.
+	u = clampf((u - 0.45) / 0.55, 0.0, 1.0)
+	u = u * u
+	return lerpf(1.0, grab_zoom * 0.92, u)
+
+
+func _update_grip_shake(delta: float) -> void:
+	var jerk := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * grip_shake_jerk
+	# Bias a little along the previous velocity so the shake feels continuous instead of pure noise.
+	if _grip_shake_vel.length_squared() > 0.0001:
+		jerk += _grip_shake_vel.normalized() * grip_shake_jerk * 0.35
+	_grip_shake_vel += jerk * delta
+	_grip_shake_vel *= exp(-grip_shake_damp * delta)
+	_grip_shake_vel = _grip_shake_vel.limit_length(grip_shake_strength * 18.0)
+	_grip_shake_pos += _grip_shake_vel * delta
+	_grip_shake_pos *= exp(-grip_shake_return * delta)
+	_grip_shake_pos = _grip_shake_pos.limit_length(grip_shake_strength)
+	_grip_blur = lerpf(_grip_blur, _grip_shake_vel.length() * grip_blur_scale, minf(1.0, delta * 18.0))
 
 
 func _apply_view() -> void:
-	var jitter := Vector2.ZERO
+	var cam_shake := _grip_shake_pos
 	if _shake > 0.0:
-		jitter = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake
+		cam_shake += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake * 0.012
 	_world_mat.set_shader_parameter("yaw", _yaw)
 	_world_mat.set_shader_parameter("roll", _roll)
 	_world_mat.set_shader_parameter("fov_y", deg_to_rad(_fov))
-	_world_mat.set_shader_parameter("blur", _blur)
+	_world_mat.set_shader_parameter("blur", maxf(_blur, _grip_blur))
 	_world_mat.set_shader_parameter("game_desaturate", _desat)
-	_world_mat.set_shader_parameter("shake", jitter * 0.02)
-	hand.position = _hand_home + _hand_offset + jitter * 22.0
+	_world_mat.set_shader_parameter("shake", cam_shake)
+	# Hand stays glued to the lens: only intentional offsets (drop / regrab) move it.
+	hand.position = _hand_home + _hand_offset
+	hand.rotation = 0.0
 
 
 func _reset_view() -> void:
@@ -413,13 +440,15 @@ func _reset_view() -> void:
 	_blur = 0.0
 	_desat = 0.0
 	_shake = 0.0
+	_grip_shake_pos = Vector2.ZERO
+	_grip_shake_vel = Vector2.ZERO
+	_grip_blur = 0.0
 	_hand_offset = Vector2.ZERO
 	_gripping = false
 	hand.visible = true
 	hand.scale = Vector2.ONE
 	hand.rotation = 0.0
 	hand.texture = null if _burst_frames.is_empty() else _burst_frames[0]
-	_hand_mat.set_shader_parameter("paper_cut", 0.0)
 	flash.color = Color(1, 1, 1, 0)
 	_apply_view()
 

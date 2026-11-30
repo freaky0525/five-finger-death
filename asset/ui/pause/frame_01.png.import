@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byq5eusncrap5"
-valid=false
+uid="uid://cwyspm77ach4c"
+path="res://.godot/imported/frame_01.png-1bb47be25cf78cd26b96c64b2283aeaf.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://asset/ui/pause/frame_01.png"
+dest_files=["res://.godot/imported/frame_01.png-1bb47be25cf78cd26b96c64b2283aeaf.ctex"]
 
 [params]
 
