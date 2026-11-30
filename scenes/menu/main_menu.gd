@@ -32,6 +32,7 @@ const DEV_LEVELS := [
 	["boss", "res://scenes/boss_arena/boss_arena.tscn"],
 	["test", "res://scenes/test/test.tscn"],
 	["gym", "res://scenes/gym/gym.tscn"],
+	["arena", "res://scenes/arena/arena.tscn"],
 ]
 
 enum Motion { INTRO, IDLE, SLIDE, STAB, REJECT, HOLD, WITHDRAW }
@@ -727,9 +728,9 @@ func _build_dev_levels() -> void:
 	box.anchor_right = 1.0
 	box.anchor_bottom = 1.0
 	box.offset_left = -148.0
-	box.offset_top = -198.0
+	box.offset_top = -280.0
 	box.offset_right = -8.0
-	box.offset_bottom = -6.0
+	box.offset_bottom = -22.0
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.alignment = BoxContainer.ALIGNMENT_END
 	box.z_index = 20

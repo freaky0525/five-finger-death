@@ -1,0 +1,121 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="PackedScene" uid="uid://cepo2xhyk4vm8" path="res://Player/player.tscn" id="1_player"]
+[ext_resource type="Texture2D" uid="uid://cr6hsci5elsc0" path="res://asset/environment/floor_dist.png" id="2_floor"]
+[ext_resource type="AudioStream" uid="uid://cpynyctj5mk0d" path="res://asset/audio/Five Finger Death bg music.mp3" id="3_music"]
+[ext_resource type="Script" path="res://scenes/arena/arena.gd" id="4_script"]
+[ext_resource type="PackedScene" path="res://ui/finger_health_ui.tscn" id="5_health"]
+[ext_resource type="Script" uid="uid://dcigui001" path="res://ui/cigarette_ui.gd" id="6_cigui"]
+[ext_resource type="Texture2D" uid="uid://276kdot5qsn6" path="res://asset/items/cigar.png" id="7_cig"]
+[ext_resource type="PackedScene" uid="uid://bdhax2xe6hgts" path="res://world/background_3d/parallax_background_3d.tscn" id="8_pbg"]
+[ext_resource type="PackedScene" uid="uid://b3pysvwfsciuq" path="res://world/backgrounds/level_1_bg.tscn" id="9_bg"]
+[ext_resource type="PackedScene" uid="uid://dqdmgb7wgj560" path="res://Enemy/Melee/enemy_melee.tscn" id="10_melee"]
+[ext_resource type="PackedScene" uid="uid://cpboq1sips5vm" path="res://Enemy/Shooter/enemy_shooter.tscn" id="11_shooter"]
+[ext_resource type="PackedScene" uid="uid://ndffk53x6qc7" path="res://Enemy/Rocket/enemy_rocket.tscn" id="12_rocket"]
+[ext_resource type="PackedScene" uid="uid://cenemysummoner1" path="res://Enemy/Summoner/enemy_summoner.tscn" id="13_summon"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_floor"]
+
+[node name="Arena" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("4_script")
+melee_scene = ExtResource("10_melee")
+shooter_scene = ExtResource("11_shooter")
+rocket_scene = ExtResource("12_rocket")
+summoner_scene = ExtResource("13_summon")
+
+[node name="ParallaxBackground3D" parent="." instance=ExtResource("8_pbg")]
+background_scene = ExtResource("9_bg")
+
+[node name="Floor" type="StaticBody2D" parent="."]
+z_index = -1
+
+[node name="floor" type="TextureRect" parent="Floor"]
+offset_right = 3840.0
+offset_bottom = 1227.0
+texture = ExtResource("2_floor")
+stretch_mode = 1
+
+[node name="top_border" type="CollisionShape2D" parent="Floor"]
+rotation = 3.14159
+shape = SubResource("WorldBoundaryShape2D_floor")
+
+[node name="left_border" type="CollisionShape2D" parent="Floor"]
+rotation = 1.5708
+shape = SubResource("WorldBoundaryShape2D_floor")
+
+[node name="down_border" type="CollisionShape2D" parent="Floor"]
+position = Vector2(0, 597)
+shape = SubResource("WorldBoundaryShape2D_floor")
+
+[node name="right_border" type="CollisionShape2D" parent="Floor"]
+position = Vector2(3840, 0)
+rotation = -1.5708
+shape = SubResource("WorldBoundaryShape2D_floor")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(960, 43)
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_music")
+autoplay = true
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="TimerLabel" type="Label" parent="CanvasLayer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = 80.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.95, 0.95, 0.9, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 2
+text = "0:00"
+
+[node name="FingerHealthUI" parent="CanvasLayer" instance=ExtResource("5_health")]
+player = NodePath("../../Player")
+
+[node name="CigaretteUI" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 460.0
+offset_top = -180.0
+offset_right = 660.0
+offset_bottom = -40.0
+grow_vertical = 0
+script = ExtResource("6_cigui")
+
+[node name="Pack" type="TextureRect" parent="CanvasLayer/CigaretteUI"]
+layout_mode = 0
+offset_right = 120.0
+offset_bottom = 120.0
+texture = ExtResource("7_cig")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CountLabel" type="Label" parent="CanvasLayer/CigaretteUI"]
+layout_mode = 0
+offset_left = 125.0
+offset_top = 40.0
+offset_right = 200.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 28
+text = "x0"
+
+[node name="HintLabel" type="Label" parent="CanvasLayer/CigaretteUI"]
+layout_mode = 0
+offset_top = 95.0
+offset_right = 200.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
+theme_override_font_sizes/font_size = 18
+text = "R"
