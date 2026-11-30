@@ -82,6 +82,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+hand_fps_far = 3.0
+hand_fps_approach_max = 18.0
+hand_fps_over = 24.0
+hand_fps_stab = 120.0
+hand_exp_curve = 0.01
 
 [node name="Stage" type="Control" parent="."]
 anchors_preset = 0

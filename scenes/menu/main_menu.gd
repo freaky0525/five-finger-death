@@ -4,9 +4,19 @@ extends Control
 # Knife_* origin is the blade tip, so rotating a pose spins it around the tip.
 const MENU_FONT := preload("res://asset/fonts/MonsterRockerDEMO.otf")
 const SCREAM := preload("res://asset/audio/wilhelmscream.mp3")
-const HAND_STEP_FAR := 0.2
-const HAND_STEP_OVER := 0.05
-const HAND_STEP_STAB := 0.016
+const CURSOR_PULL_T := 0.06
+const CURSOR_STAB_T := 0.05
+const CURSOR_HOLD_T := 0.1
+const CURSOR_LIFT_DIST := 36.0
+const CURSOR_PLUNGE_DIST := 54.0
+
+@export_group("Hand Shake Speed")
+@export var hand_fps_far: float = 4.2 ## 距離手心很遠時的逐格動畫速度 (FPS)
+@export var hand_fps_approach_max: float = 21.0 ## 逼近手心邊緣（尚未碰到手）的最高速度 (FPS)
+@export var hand_fps_over: float = 28.0 ## 第二高峰值：刀子在手上時的速度 (FPS)
+@export var hand_fps_stab: float = 65.0 ## 第一高峰值：刺中手當下的速度 (FPS)
+@export var hand_exp_curve: float = 3.0 ## 指數加速彎曲度（越大越集中在靠近手心時爆發）
+@export var hand_stab_peak_time: float = 0.30 ## 刺中手後維持第一高峰值的秒數
 
 const DESIGN := Vector2(1920, 1080)
 const KNIFE_BLADE_DEG := 112.91
@@ -54,6 +64,8 @@ var _loading := false
 var _cursor_stab_t := -1.0
 var _cursor_tip := Vector2.ZERO
 var _cursor_hit := false
+var _cursor_stab_targets_hand := false
+var _hand_panic_t := 0.0
 var _hand_image: Image
 var _blood_tex: Texture2D
 var _hand_frames: Array[Texture2D] = []
@@ -430,6 +442,7 @@ func _thrust_knife(tip: Vector2, deg: float, scl: Vector2, finger: bool) -> void
 				if finger:
 					_shake = 1.4
 					flash.color = Color(0.55, 0.04, 0.02, 0.62)
+					_hand_panic_t = hand_stab_peak_time
 		_sync_knife(tip + _blade_dir(deg) * (plunge - lift), deg, scl)
 
 
@@ -509,26 +522,68 @@ func _load_hand_frames() -> void:
 	_show_hand_frame(0)
 
 
+func _palm_stage_pos() -> Vector2:
+	if photo == null or photo.size.x < 1.0 or photo.size.y < 1.0:
+		return hand.position
+	var palm_local := Vector2(photo.size.x * 0.44, photo.size.y * 0.53)
+	var palm_global: Vector2 = photo.get_global_transform() * palm_local
+	return stage.get_global_transform().affine_inverse() * palm_global
+
+
+func _approach_start_dist(palm_pos: Vector2) -> float:
+	var logo := stage.get_node_or_null("Logo") as Sprite2D
+	if logo == null or logo.texture == null:
+		return 900.0
+	var half_w := logo.texture.get_width() * absf(logo.scale.x) * 0.5
+	var logo_left_x := logo.position.x - (half_w if logo.centered else 0.0)
+	return palm_pos.distance_to(Vector2(logo_left_x, logo.position.y))
+
+
+func _hand_fps() -> float:
+	if _hand_panic_t > 0.0 or (_cursor_stab_t >= CURSOR_PULL_T and _cursor_stab_targets_hand):
+		return hand_fps_stab
+	if cursor_knife == null or not cursor_knife.visible:
+		return hand_fps_far
+
+	var probe_pos: Vector2 = _cursor_tip if _cursor_stab_t >= 0.0 else cursor_knife.position
+	if _hits_hand(probe_pos):
+		return hand_fps_over
+
+	var palm_pos := _palm_stage_pos()
+	var far_dist := _approach_start_dist(palm_pos)
+	var near_dist := minf(photo.size.y * 0.24, far_dist * 0.5)
+	var dist := palm_pos.distance_to(probe_pos)
+	if dist >= far_dist:
+		return hand_fps_far
+
+	var u := clampf((far_dist - dist) / maxf(far_dist - near_dist, 1.0), 0.0, 1.0)
+	var curve := u
+	if absf(hand_exp_curve) >= 0.001:
+		curve = (exp(hand_exp_curve * u) - 1.0) / (exp(hand_exp_curve) - 1.0)
+	return lerpf(hand_fps_far, hand_fps_approach_max, curve)
+
+
 func _hand_frame_step() -> float:
-	if _cursor_stab_t >= 0.0:
-		return HAND_STEP_STAB
-	if cursor_knife != null and cursor_knife.visible and _hits_hand(cursor_knife.position):
-		return HAND_STEP_OVER
-	return HAND_STEP_FAR
+	return 1.0 / maxf(_hand_fps(), 0.1)
 
 
 func _advance_hand(delta: float) -> void:
+	if _hand_panic_t > 0.0:
+		_hand_panic_t = maxf(0.0, _hand_panic_t - delta)
 	if _hand_frames.size() < 2:
 		return
-	_hand_frame_t += delta
-	if _hand_frame_t < _hand_frame_step():
+	var step := maxf(_hand_frame_step(), 0.004)
+	_hand_frame_t = minf(_hand_frame_t, step) + delta
+	if _hand_frame_t < step:
 		return
-	_hand_frame_t = 0.0
-	var next := _hand_frame_i + _hand_frame_dir
-	if next < 0 or next >= _hand_frames.size():
-		_hand_frame_dir = -_hand_frame_dir
-		next = _hand_frame_i + _hand_frame_dir
-	_show_hand_frame(next)
+	var advances := mini(int(_hand_frame_t / step), 4)
+	_hand_frame_t = fmod(_hand_frame_t, step)
+	for _i in advances:
+		var next := _hand_frame_i + _hand_frame_dir
+		if next < 0 or next >= _hand_frames.size():
+			_hand_frame_dir = -_hand_frame_dir
+			next = _hand_frame_i + _hand_frame_dir
+		_show_hand_frame(next)
 
 
 func _show_hand_frame(index: int) -> void:
@@ -560,6 +615,8 @@ func _begin_cursor_stab() -> void:
 	_cursor_tip = stage.get_local_mouse_position()
 	_cursor_stab_t = 0.0
 	_cursor_hit = false
+	var impact_tip := _cursor_tip + _blade_dir(CURSOR_BLADE_DEG) * CURSOR_PLUNGE_DIST
+	_cursor_stab_targets_hand = _hits_hand(impact_tip)
 
 
 func _update_cursor_knife(delta: float) -> void:
@@ -570,27 +627,25 @@ func _update_cursor_knife(delta: float) -> void:
 		cursor_knife.position = stage.get_local_mouse_position()
 		return
 	_cursor_stab_t += delta
-	var pull_t := 0.06
-	var stab_t := 0.05
-	var hold_t := 0.1
 	var lift := 0.0
 	var plunge := 0.0
-	if _cursor_stab_t < pull_t:
-		lift = lerpf(0.0, 36.0, _cursor_stab_t / pull_t)
-	elif _cursor_stab_t < pull_t + stab_t:
-		var u := (_cursor_stab_t - pull_t) / stab_t
+	if _cursor_stab_t < CURSOR_PULL_T:
+		lift = lerpf(0.0, CURSOR_LIFT_DIST, _cursor_stab_t / CURSOR_PULL_T)
+	elif _cursor_stab_t < CURSOR_PULL_T + CURSOR_STAB_T:
+		var u := (_cursor_stab_t - CURSOR_PULL_T) / CURSOR_STAB_T
 		u = u * u
-		lift = lerpf(36.0, 0.0, u)
-		plunge = lerpf(0.0, 54.0, u)
+		lift = lerpf(CURSOR_LIFT_DIST, 0.0, u)
+		plunge = lerpf(0.0, CURSOR_PLUNGE_DIST, u)
 	else:
-		plunge = 54.0
+		plunge = CURSOR_PLUNGE_DIST
 		if not _cursor_hit:
 			_cursor_hit = true
 			_on_cursor_impact()
 	cursor_knife.position = _cursor_tip + dir * (plunge - lift)
-	if _cursor_stab_t >= pull_t + stab_t + hold_t:
+	if _cursor_stab_t >= CURSOR_PULL_T + CURSOR_STAB_T + CURSOR_HOLD_T:
 		_cursor_stab_t = -1.0
 		_cursor_hit = false
+		_cursor_stab_targets_hand = false
 
 
 func _on_cursor_impact() -> void:
@@ -599,6 +654,7 @@ func _on_cursor_impact() -> void:
 		stab_player.play()
 		scream_player.play()
 		_shake = 0.8
+		_hand_panic_t = hand_stab_peak_time
 		_spray_blood(tip, _blade_dir(CURSOR_BLADE_DEG))
 	elif _hits_table(tip):
 		stab_player.play()
