@@ -655,6 +655,7 @@ func _on_cursor_impact() -> void:
 		scream_player.play()
 		_shake = 0.8
 		_hand_panic_t = hand_stab_peak_time
+		_burst(_stage_to_hand(tip))
 		_spray_blood(tip, _blade_dir(CURSOR_BLADE_DEG))
 	elif _hits_table(tip):
 		stab_player.play()
