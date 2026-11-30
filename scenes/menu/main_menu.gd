@@ -23,7 +23,6 @@ const KNIFE_BLADE_DEG := 112.91
 const CURSOR_BLADE_DEG := 102.0
 const SAVE_PATH := "user://save.cfg"
 const OPENING_PATH := "res://scenes/test/test.tscn"
-const DIMMED := Color(0, 0, 0, 1)
 const SLOT_IDS: PackedStringArray = ["new_game", "continue", "options", "exit"]
 const DEV_LEVELS := [
 	["tutorial", "res://scenes/tutorial/tutorial.tscn"],
@@ -464,7 +463,6 @@ func _burst(at: Vector2) -> void:
 
 
 func _open_options() -> void:
-	stage.modulate = DIMMED
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if cursor_knife:
 		cursor_knife.visible = false
@@ -472,7 +470,6 @@ func _open_options() -> void:
 
 
 func _on_options_closed() -> void:
-	stage.modulate = Color.WHITE
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	if cursor_knife:
 		cursor_knife.visible = true

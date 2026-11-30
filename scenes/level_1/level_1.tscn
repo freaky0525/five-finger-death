@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://baihnlw3t3bnn" path="res://Enemy/Triggers/battle_trigger.tscn" id="7_bjebc"]
 [ext_resource type="Script" uid="uid://c8level1mgr01" path="res://scenes/level_1/level_1.gd" id="8_lvl1"]
 [ext_resource type="PackedScene" uid="uid://cwave0one001" path="res://Enemy/Waves/wave_zone.tscn" id="9_wzone"]
-[ext_resource type="PackedScene" uid="uid://cfingrhealth1" path="res://ui/finger_health_ui.tscn" id="10_65or1"]
+[ext_resource type="PackedScene" path="res://ui/finger_health_ui.tscn" id="10_65or1"]
 [ext_resource type="PackedScene" uid="uid://cteleport001" path="res://world/teleporter.tscn" id="16_tp"]
 [ext_resource type="Script" uid="uid://dcigui001" path="res://ui/cigarette_ui.gd" id="17_cigui"]
 [ext_resource type="Texture2D" uid="uid://276kdot5qsn6" path="res://asset/items/cigar.png" id="18_cig"]

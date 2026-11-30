@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://c7mpgrtng7l10" path="res://scenes/gym/gym.gd" id="1_gym"]
 [ext_resource type="PackedScene" uid="uid://cepo2xhyk4vm8" path="res://Player/player.tscn" id="2_player"]
 [ext_resource type="AudioStream" uid="uid://cpynyctj5mk0d" path="res://asset/audio/Five Finger Death bg music.mp3" id="3_music"]
-[ext_resource type="PackedScene" uid="uid://8nocmqo6jlaj" path="res://ui/finger_health_ui.tscn" id="4_fingers"]
+[ext_resource type="PackedScene" path="res://ui/finger_health_ui.tscn" id="4_fingers"]
 [ext_resource type="Script" uid="uid://dcigui001" path="res://ui/cigarette_ui.gd" id="11_cigs"]
 [ext_resource type="Texture2D" uid="uid://276kdot5qsn6" path="res://asset/items/cigar.png" id="12_cigar"]
 [ext_resource type="Texture2D" uid="uid://clke1xcj12jco" path="res://asset/gym/zone_back.png" id="13_back"]

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://idywofr1m4qt"
-path="res://.godot/imported/thumb.png-6e512fe50343e90d68ce085f833ba37a.ctex"
+path="res://.godot/imported/thumb.png-13198124da090ffc2927b0bb9ab649ae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://asset/ui/health/thumb.png"
-dest_files=["res://.godot/imported/thumb.png-6e512fe50343e90d68ce085f833ba37a.ctex"]
+source_file="res://asset/ui/health/hand/thumb.png"
+dest_files=["res://.godot/imported/thumb.png-13198124da090ffc2927b0bb9ab649ae.ctex"]
 
 [params]
 

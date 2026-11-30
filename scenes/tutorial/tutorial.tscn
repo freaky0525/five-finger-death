@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://cr6hsci5elsc0" path="res://asset/environment/floor_dist.png" id="2_hbghi"]
 [ext_resource type="Texture2D" uid="uid://ccuksa2t7wixu" path="res://asset/environment/wall.png" id="3_hn12h"]
 [ext_resource type="AudioStream" uid="uid://cpynyctj5mk0d" path="res://asset/audio/Five Finger Death bg music.mp3" id="5_rka8t"]
-[ext_resource type="PackedScene" uid="uid://cfingrhealth1" path="res://ui/finger_health_ui.tscn" id="10_65or1"]
+[ext_resource type="PackedScene" path="res://ui/finger_health_ui.tscn" id="10_65or1"]
 [ext_resource type="Script" uid="uid://dm74wpvlxdu6e" path="res://scenes/tutorial/tutorial.gd" id="16_tut"]
 [ext_resource type="FontFile" uid="uid://d0r54e7cp4ni" path="res://asset/fonts/BlackCasper.ttf" id="17_font"]
 
