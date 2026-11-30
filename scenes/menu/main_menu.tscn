@@ -12,7 +12,7 @@
 [ext_resource type="Shader" uid="uid://vpxmbacpxwhs" path="res://ui/main_menu_vignette.gdshader" id="8_vignette"]
 [ext_resource type="Texture2D" uid="uid://bh6my4t76rf3n" path="res://asset/ui/main_menu/logo.png" id="11_bbqo6"]
 [ext_resource type="AudioStream" uid="uid://cguxfvb3bk64w" path="res://asset/audio/main_menu.ogg" id="12_d4hu8"]
-[ext_resource type="Script" path="res://scenes/menu/menu_bg.gd" id="13_p1nwe"]
+[ext_resource type="Script" uid="uid://c3xojtvfnqvtl" path="res://scenes/menu/menu_bg.gd" id="13_p1nwe"]
 [ext_resource type="Shader" uid="uid://di8kyf8g87weg" path="res://asset/ui/main_menu/logo_neon.gdshader" id="14_neon"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bbqo6"]
@@ -367,16 +367,3 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 0.96, 0.9, 0)
 metadata/_edit_lock_ = true
-
-[node name="Splinter" type="TextureRect" parent="."]
-z_index = 7
-layout_mode = 0
-offset_left = 952.335
-offset_top = 558.243
-offset_right = 1078.33
-offset_bottom = 740.243
-pivot_offset = Vector2(104, 117.5)
-mouse_filter = 2
-texture = ExtResource("6_splinter")
-expand_mode = 1
-stretch_mode = 5

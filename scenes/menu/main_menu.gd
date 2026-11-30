@@ -47,6 +47,8 @@ var _from_pos := Vector2.ZERO
 var _from_deg := 0.0
 var _from_scale := Vector2(0.78, 0.78)
 var _splinter_scale := Vector2.ONE
+var _splinter_modulate := Color.WHITE
+var _splinter_tween: Tween
 var _stick_dir := 0
 var _loading := false
 var _cursor_stab_t := -1.0
@@ -100,7 +102,11 @@ func _ready() -> void:
 		pose.visible = false
 	knife.visible = false
 	_splinter_scale = splinter.scale
+	_splinter_modulate = splinter.modulate
 	splinter.visible = false
+	var stray_splinter := get_node_or_null("Splinter") as CanvasItem
+	if stray_splinter != null:
+		stray_splinter.visible = false
 	_build_audio()
 	_refresh_labels()
 	resized.connect(_layout)
@@ -428,16 +434,20 @@ func _thrust_knife(tip: Vector2, deg: float, scl: Vector2, finger: bool) -> void
 
 
 func _burst(at: Vector2) -> void:
+	if _splinter_tween != null and _splinter_tween.is_valid():
+		_splinter_tween.kill()
 	splinter.visible = true
 	splinter.pivot_offset = splinter.size * 0.5
 	splinter.position = at - splinter.pivot_offset
 	splinter.rotation = randf_range(-0.2, 0.2)
-	splinter.modulate = Color(1, 1, 1, 1)
+	splinter.modulate = _splinter_modulate
 	var full := _splinter_scale
 	splinter.scale = full * 0.72
 	var pop := create_tween()
+	_splinter_tween = pop
 	pop.tween_property(splinter, "scale", full, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	pop.parallel().tween_property(splinter, "modulate:a", 0.0, 0.42).set_delay(0.06)
+	pop.finished.connect(func() -> void: splinter.visible = false)
 
 
 func _open_options() -> void:
@@ -473,6 +483,15 @@ func _refresh_labels() -> void:
 
 
 
+func _extract_mask_image(tex: Texture2D) -> Image:
+	if tex == null:
+		return null
+	var img := tex.get_image()
+	if img != null and img.is_compressed():
+		img.decompress()
+	return img
+
+
 func _load_hand_frames() -> void:
 	var folder := "res://asset/ui/main_menu/hands_animation"
 	var files := DirAccess.get_files_at(folder)
@@ -484,7 +503,7 @@ func _load_hand_frames() -> void:
 		if tex == null:
 			continue
 		_hand_frames.append(tex)
-		_hand_masks.append(tex.get_image())
+		_hand_masks.append(_extract_mask_image(tex))
 	if _hand_frames.is_empty():
 		return
 	_show_hand_frame(0)
@@ -522,7 +541,7 @@ func _show_hand_frame(index: int) -> void:
 
 func _build_cursor_knife() -> void:
 	if _hand_masks.is_empty():
-		_hand_image = photo.texture.get_image()
+		_hand_image = _extract_mask_image(photo.texture)
 	else:
 		_hand_image = _hand_masks[0]
 	_blood_tex = _make_blood_texture()
@@ -604,10 +623,12 @@ func _hits_hand(stage_point: Vector2) -> bool:
 
 
 func _hits_table(stage_point: Vector2) -> bool:
-	var wood := stage.get_node_or_null("Wood") as Control
-	if wood == null:
+	var surface := stage.get_node_or_null("Background") as Control
+	if surface == null:
+		surface = stage.get_node_or_null("Wood") as Control
+	if surface == null:
 		return false
-	return Rect2(wood.position, wood.size).has_point(stage_point)
+	return Rect2(surface.position, surface.size).has_point(stage_point)
 
 
 func _stage_to_hand(stage_point: Vector2) -> Vector2:
