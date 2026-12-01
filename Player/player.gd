@@ -4,6 +4,7 @@ signal health_changed(current_health, max_health)
 signal cigarettes_changed(count: int)
 signal dodge_successful
 signal attack_blocked
+signal died
 
 @export var speed = 500.0
 @export var max_health: int = 5
@@ -11,6 +12,7 @@ signal attack_blocked
 @export var invincibility_duration: float = 0.5
 @export var minimum_health: int = 0
 @export var walk_lane_y := 300.0
+@export var reload_on_death := true
 
 var current_health: int = 5
 var cigarettes: int = 0
@@ -278,7 +280,9 @@ func die() -> void:
 	_reset_wave_borders()
 	set_physics_process(false)
 	set_process(false)
-	SceneTransition.reload_current()
+	died.emit()
+	if reload_on_death:
+		SceneTransition.reload_current()
 
 
 func _reset_wave_borders() -> void:
