@@ -550,6 +550,8 @@ func _can_pause() -> bool:
 	var path := String(scene.scene_file_path)
 	if path.ends_with("main_menu.tscn") or path.ends_with("MainMenu.tscn"):
 		return false
+	if get_tree().get_first_node_in_group("arena_scoreboard") != null:
+		return false
 	return get_tree().get_first_node_in_group("player") != null
 
 

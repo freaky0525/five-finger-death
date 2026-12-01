@@ -8,6 +8,7 @@ const SPAWN_MARGIN := 220.0
 const FIRST_SPAWN_DELAY := 1.2
 const START_HEALS := 3
 const HEAL_CHARGE_INTERVAL := 5.0
+const SCOREBOARD_SCENE := preload("res://ui/arena_scoreboard.tscn")
 
 @export var melee_scene: PackedScene
 @export var shooter_scene: PackedScene
@@ -26,6 +27,8 @@ var _elapsed := 0.0
 var _spawn_cd := FIRST_SPAWN_DELAY
 var _heal_cd := HEAL_CHARGE_INTERVAL
 var _alive: Array[Node] = []
+var _game_over := false
+var _scoreboard: CanvasLayer
 
 
 func _ready() -> void:
@@ -33,6 +36,9 @@ func _ready() -> void:
 	GameState.apply_to_player(player)
 	player.cigarettes = START_HEALS
 	GameState.cigarettes = START_HEALS
+	player.reload_on_death = false
+	if not player.died.is_connected(_on_player_died):
+		player.died.connect(_on_player_died)
 	player.cigarettes_changed.emit(player.cigarettes)
 	var finger_ui: Control = $CanvasLayer/FingerHealthUI
 	if finger_ui.has_method("update_finger_ui"):
@@ -46,6 +52,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _game_over:
+		return
 	_elapsed += delta
 	_refresh_timer()
 	_prune_dead()
@@ -63,10 +71,32 @@ func _process(delta: float) -> void:
 func _refresh_timer() -> void:
 	if timer_label == null:
 		return
-	var total := int(_elapsed)
-	var minutes := total / 60
-	var seconds := total % 60
-	timer_label.text = "%d:%02d" % [minutes, seconds]
+	timer_label.text = ArenaScores.format_time(_elapsed)
+
+
+func _on_player_died() -> void:
+	if _game_over:
+		return
+	_game_over = true
+	set_process(false)
+	_refresh_timer()
+	_freeze_world()
+	_scoreboard = SCOREBOARD_SCENE.instantiate()
+	add_child(_scoreboard)
+	_scoreboard.open(_elapsed)
+	get_tree().paused = true
+
+
+func _freeze_world() -> void:
+	for enemy in _alive:
+		if not is_instance_valid(enemy):
+			continue
+		if enemy.has_method("set_physics_process"):
+			enemy.set_physics_process(false)
+		if enemy.has_method("set_process"):
+			enemy.set_process(false)
+		if "velocity" in enemy:
+			enemy.velocity = Vector2.ZERO
 
 
 func _tick_heal_charges(delta: float) -> void:
